@@ -113,7 +113,7 @@ export function LiveLyrics({
 
   // Switcher UI Pill element
   const renderModeSwitcher = () => (
-    <div className="absolute top-3 right-4 sm:right-8 z-30 flex items-center gap-1 p-1 rounded-full bg-black/60 backdrop-blur-xl border border-white/10 shadow-lg">
+    <div className="absolute top-3 right-4 sm:right-8 z-[55] flex items-center gap-1 p-1 rounded-full bg-black/60 backdrop-blur-xl border border-white/10 shadow-lg">
       <button
         onClick={() => handleStyleChange("classic")}
         className={cn(

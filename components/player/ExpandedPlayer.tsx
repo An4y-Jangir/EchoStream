@@ -70,6 +70,29 @@ export function ExpandedPlayer() {
 
   const [tears, setTears] = useState<Array<{ id: string; rect: DOMRect; song: Song }>>([]);
   const [isZenMode, setIsZenMode] = useState(false);
+  const [isBottomHovered, setIsBottomHovered] = useState(false);
+
+  // Auto-hide bottom player in Zen mode; reveal when mouse enters the bottom portion of screen
+  useEffect(() => {
+    if (!isZenMode) {
+      setIsBottomHovered(false);
+      return;
+    }
+
+    const handleMouseMove = (e: MouseEvent) => {
+      const distFromBottom = window.innerHeight - e.clientY;
+      if (distFromBottom <= 140) {
+        setIsBottomHovered(true);
+      } else if (distFromBottom > 190) {
+        setIsBottomHovered(false);
+      }
+    };
+
+    window.addEventListener("mousemove", handleMouseMove);
+    return () => {
+      window.removeEventListener("mousemove", handleMouseMove);
+    };
+  }, [isZenMode]);
 
   const snipSong = (song: Song, ref: HTMLElement | null) => {
     if (!ref) { removeFromUserQueue(song.id); return; }
@@ -443,9 +466,38 @@ export function ExpandedPlayer() {
                 )}
               </motion.div>
             )}
-          </AnimatePresence>          {/* Bottom Player Bar */}
-          <div className="fixed bottom-8 left-1/2 -translate-x-1/2 w-[95%] max-w-7xl z-[60] flex flex-col">
-            <div className="glass-panel bg-black/40 backdrop-blur-2xl border border-white/10 rounded-3xl p-4 md:p-6 shadow-2xl flex flex-col gap-3 md:gap-4">
+          </AnimatePresence>
+
+          {/* Bottom Screen Hover Trigger Zone for Zen Immersion */}
+          {isZenMode && (
+            <div
+              onMouseEnter={() => setIsBottomHovered(true)}
+              onTouchStart={() => setIsBottomHovered((prev) => !prev)}
+              className="fixed bottom-0 inset-x-0 h-20 z-[59] pointer-events-auto"
+            />
+          )}
+
+          {/* Bottom Player Bar Container (Centered via Flexbox, Zero Transform Conflict) */}
+          <div className="fixed bottom-8 inset-x-0 z-[60] flex justify-center pointer-events-none px-4">
+            <motion.div
+              initial={false}
+              animate={{
+                y: isZenMode && !isBottomHovered ? 140 : 0,
+                opacity: isZenMode && !isBottomHovered ? 0 : 1,
+              }}
+              transition={{
+                type: "spring",
+                stiffness: 220,
+                damping: 26,
+                mass: 0.8,
+              }}
+              onMouseEnter={() => isZenMode && setIsBottomHovered(true)}
+              className={cn(
+                "w-[95%] max-w-7xl flex flex-col",
+                isZenMode && !isBottomHovered ? "pointer-events-none" : "pointer-events-auto"
+              )}
+            >
+              <div className="glass-panel bg-black/40 backdrop-blur-2xl border border-white/10 rounded-3xl p-4 md:p-6 shadow-2xl flex flex-col gap-3 md:gap-4">
               
               {/* Desktop Controls (hidden on mobile) */}
               <div className="hidden md:flex flex-col gap-4 w-full">
@@ -631,7 +683,8 @@ export function ExpandedPlayer() {
                 </div>
               </div>
             </div>
-          </div>
+          </motion.div>
+        </div>
 
         </motion.div>
       )}

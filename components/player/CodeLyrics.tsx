@@ -167,7 +167,7 @@ export function CodeLyrics({
         )}
       >
         <div className="flex items-center gap-2 text-sm text-[#7aa2f7]/80">
-          <span className="text-[#525c70]">//</span>
+          <span className="text-[#525c70]">{"//"}</span>
           <span>awaiting synced_lyrics.lrc ...</span>
           <span className="inline-block w-2 h-5 bg-[#ff2a3c] animate-pulse shadow-[0_0_10px_#ff2a3c]" />
         </div>
@@ -402,7 +402,7 @@ export function CodeLyrics({
         <span className="tabular-nums text-white/85 font-semibold">
           {formatClock(now)}
         </span>
-        <span className="text-[#525c70]">// code-mode</span>
+        <span className="text-[#525c70]">{"// code-mode"}</span>
       </div>
     </motion.div>
   );

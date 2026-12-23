@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { usePlayer } from "@/context/PlayerContext";
 import { cn } from "@/lib/utils";
 import { ConstellationLyrics } from "./ConstellationLyrics";
+import { CodeLyrics } from "./CodeLyrics";
 
 interface LiveLyricsProps {
   lyrics: LyricLine[];
@@ -23,7 +24,7 @@ export function LiveLyrics({
   const containerRef = useRef<HTMLDivElement>(null);
   const { seek, duration, lyricsMode, isPlaying } = usePlayer();
   const [lyricsSize, setLyricsSize] = useState("large");
-  const [lyricsStyle, setLyricsStyle] = useState<"classic" | "constellation">("classic");
+  const [lyricsStyle, setLyricsStyle] = useState<"classic" | "constellation" | "code">("classic");
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -43,7 +44,7 @@ export function LiveLyrics({
     };
   }, []);
 
-  const handleStyleChange = (style: "classic" | "constellation") => {
+  const handleStyleChange = (style: "classic" | "constellation" | "code") => {
     setLyricsStyle(style);
     if (typeof window !== "undefined") {
       localStorage.setItem("echo-lyrics-style", style);
@@ -140,6 +141,19 @@ export function LiveLyrics({
         <span className="material-symbols-outlined text-sm text-purple-300">auto_awesome</span>
         <span>Constellation</span>
       </button>
+      <button
+        onClick={() => handleStyleChange("code")}
+        className={cn(
+          "flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer",
+          lyricsStyle === "code"
+            ? "bg-gradient-to-r from-rose-500/40 to-indigo-500/40 text-white border border-rose-400/40 shadow-[0_0_15px_rgba(255,42,60,0.3)]"
+            : "text-slate-400 hover:text-white"
+        )}
+        title="Live-Coded Kinetic Typography"
+      >
+        <span className="material-symbols-outlined text-sm text-rose-300">terminal</span>
+        <span>Code</span>
+      </button>
     </div>
   );
 
@@ -149,6 +163,21 @@ export function LiveLyrics({
       <div className="relative w-full h-full flex flex-col items-center justify-center">
         {renderModeSwitcher()}
         <ConstellationLyrics
+          lyrics={lyrics}
+          currentTime={currentTime}
+          isZenMode={isZenMode}
+          onToggleZen={onToggleZen}
+        />
+      </div>
+    );
+  }
+
+  // If Code Mode is selected, render the Live-Coded Kinetic Typography Visualizer
+  if (lyricsStyle === "code") {
+    return (
+      <div className="relative w-full h-full flex flex-col items-center justify-center">
+        {renderModeSwitcher()}
+        <CodeLyrics
           lyrics={lyrics}
           currentTime={currentTime}
           isZenMode={isZenMode}

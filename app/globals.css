@@ -310,3 +310,47 @@ html, body {
   }
 }
 
+/* ══ Wake slider ══════════════════════════════════════════
+   lab/WakeSlider.tsx. Thin bars, the reading beside them. The bars
+   are data marks, so they take the ink strengths: ink when lit,
+   faint after the value. Heights are written by the component */
+.wks {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  color: var(--theme-accent, #8b5cf6);}
+
+.wks-track {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  border-radius: 6px;}
+
+.wks-track:focus-visible { outline: 2px solid var(--theme-accent, #8b5cf6); outline-offset: 6px; }
+
+.wks-bar {
+  flex: none;
+  width: 3px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--theme-accent, #8b5cf6) 28%, var(--ascii-surface, #0b0b0d));
+  transform-origin: 50% 50%;
+  transition: background-color 160ms ease;}
+
+.wks-bar[data-on] {
+  background: var(--theme-accent, #8b5cf6);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--theme-accent, #8b5cf6) 45%, transparent);}
+
+.wks-value {
+  min-width: 3ch;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--foreground, #ffffff) 45%, var(--ascii-surface, #0b0b0d));}
+

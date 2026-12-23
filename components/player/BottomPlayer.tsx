@@ -5,6 +5,7 @@ import { usePlayer } from "@/context/PlayerContext";
 import { motion, AnimatePresence, Reorder } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { VolumeSlider } from "./VolumeSlider";
+import { GlowProgressBar } from "./GlowProgressBar";
 import { TearAnimation } from "./QueueItem";
 import { Song } from "@/types/music";
 import { MOCK_SONGS } from "@/lib/mockData";
@@ -470,16 +471,7 @@ export function BottomPlayer() {
                 <span className="text-[10px] text-slate-500 font-bold tabular-nums w-8 text-right">
                   {formatTime(displayCurrentTime)}
                 </span>
-                <div
-                  className="h-1 flex-1 bg-white/5 rounded-full relative group cursor-pointer overflow-hidden"
-                  onClick={handleSeek}
-                >
-                  <div
-                    className="absolute inset-y-0 left-0 bg-accent rounded-full pointer-events-none shadow-[0_0_10px_rgba(99,102,241,0.5)]"
-                    style={{ width: `${progress * 100}%` }}
-                  ></div>
-                  <div className="absolute inset-0 bg-white/5 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
-                </div>
+                <GlowProgressBar progress={progress} onSeek={seek} />
                 <span className="text-[10px] text-slate-500 font-bold tabular-nums w-8">
                   {formatTime(displayDuration)}
                 </span>
@@ -522,7 +514,7 @@ export function BottomPlayer() {
               >
                 <span className="material-symbols-outlined text-2xl">auto_awesome</span>
               </button>
-              <VolumeSlider volume={volume} setVolume={setVolume} className="w-36 ml-1" />
+              <VolumeSlider volume={volume} setVolume={setVolume} className="w-auto ml-1" />
               <button onClick={toggleExpanded} className="text-slate-400 hover:text-white transition-colors">
                 <span className="material-symbols-outlined text-2xl">fullscreen</span>
               </button>
@@ -532,11 +524,8 @@ export function BottomPlayer() {
           {/* Mobile player footer */}
           <footer className="relative flex md:hidden w-full glass-panel bg-black/85 backdrop-blur-md rounded-2xl p-2 px-4 shadow-2xl items-center justify-between pointer-events-auto border border-white/5 overflow-hidden">
             {/* Thin progress bar line at the top */}
-            <div className="absolute top-0 left-0 right-0 h-0.5 bg-white/10 rounded-t-2xl overflow-hidden pointer-events-none">
-              <div 
-                className="h-full bg-accent transition-all duration-300" 
-                style={{ width: `${progress * 100}%` }}
-              />
+            <div className="absolute top-0 left-0 right-0 rounded-t-2xl overflow-hidden pointer-events-none">
+              <GlowProgressBar progress={progress} onSeek={seek} variant="mini" />
             </div>
 
             <div className="flex items-center gap-3 min-w-0 flex-1 py-1 cursor-pointer" onClick={toggleExpanded}>

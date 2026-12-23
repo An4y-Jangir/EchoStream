@@ -1,5 +1,5 @@
-const CACHE_NAME = "echostream-cache-v1";
-const STATIC_ASSETS = ["/", "/manifest.webmanifest", "/icon.png", "/apple-touch-icon.png"];
+const CACHE_NAME = "echostream-cache-v2";
+const STATIC_ASSETS = ["/manifest.webmanifest", "/icon.png", "/apple-touch-icon.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -26,9 +26,10 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
-  // Let audio and API network requests bypass service worker cache
+  // Let audio, API, and Next.js HMR/dev requests bypass service worker cache
   if (
     event.request.url.includes("/api/") ||
+    event.request.url.includes("/_next/") ||
     event.request.destination === "audio" ||
     event.request.destination === "video" ||
     event.request.method !== "GET"
@@ -36,17 +37,23 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // Network-first so updates (UI, volume slider, fixes) always load immediately
   event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      if (cachedResponse) {
-        return cachedResponse;
-      }
-      return fetch(event.request).catch(() => {
-        // Fallback for navigation requests
-        if (event.request.mode === "navigate") {
-          return caches.match("/");
+    fetch(event.request)
+      .then((networkResponse) => {
+        if (networkResponse && networkResponse.status === 200) {
+          const copy = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
         }
-      });
-    })
+        return networkResponse;
+      })
+      .catch(() => {
+        return caches.match(event.request).then((cachedResponse) => {
+          if (cachedResponse) return cachedResponse;
+          if (event.request.mode === "navigate") {
+            return caches.match("/");
+          }
+        });
+      })
   );
 });

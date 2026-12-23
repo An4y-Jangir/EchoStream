@@ -396,6 +396,12 @@ export function ConstellationLyrics({
               <stop offset="100%" stopColor="#818cf8" stopOpacity="0.6" />
             </linearGradient>
 
+            <linearGradient id="shooting-star-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#c084fc" stopOpacity="0" />
+              <stop offset="55%" stopColor="#c084fc" stopOpacity="0.55" />
+              <stop offset="100%" stopColor="#ffffff" stopOpacity="0.95" />
+            </linearGradient>
+
             <filter id="star-glow" x="-50%" y="-50%" width="200%" height="200%">
               <feGaussianBlur stdDeviation="3.5" result="blur" />
               <feMerge>
@@ -423,13 +429,42 @@ export function ConstellationLyrics({
             </filter>
           </defs>
 
+          {/* Shooting-star streak fired on each phrase transition */}
+          <AnimatePresence>
+            <motion.g
+              key={`meteor-${activeGroup.id}`}
+              initial={{ x: -220, y: 70 + (gIdx % 3) * 75, opacity: 0 }}
+              animate={{
+                x: [ -220, 420, 1080 ],
+                y: [ 70 + (gIdx % 3) * 75, 165 + (gIdx % 3) * 75, 270 + (gIdx % 3) * 75 ],
+                opacity: [ 0, 1, 0 ],
+              }}
+              transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+              className="pointer-events-none"
+            >
+              <g transform="rotate(10)">
+                <line
+                  x1={-160}
+                  y1={0}
+                  x2={0}
+                  y2={0}
+                  stroke="url(#shooting-star-grad)"
+                  strokeWidth={2.4}
+                  strokeLinecap="round"
+                />
+                <circle cx={0} cy={0} r={3.2} fill="#ffffff" />
+                <circle cx={0} cy={0} r={9} fill="rgba(192, 132, 252, 0.35)" />
+              </g>
+            </motion.g>
+          </AnimatePresence>
+
           <AnimatePresence mode="wait">
             <motion.g
               key={activeGroup.id}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.3 }}
+              initial={{ opacity: 0, y: 18, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -18, scale: 1.03 }}
+              transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
             >
               {/* Lines: each one draws from its start star toward its end star */}
               {activeGroup.edges.map((e) => {

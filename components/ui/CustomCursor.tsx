@@ -45,20 +45,13 @@ export function CustomCursor() {
     if (typeof window === "undefined" || !enabled) return;
 
     // Check if device uses fine pointer (mouse/trackpad)
-    const mediaQuery = window.matchMedia("(pointer: fine)");
+    const mediaQuery = window.matchMedia("(any-pointer: fine)");
     setIsPointer(mediaQuery.matches);
 
     const handleMediaChange = (e: MediaQueryListEvent) => {
       setIsPointer(e.matches);
     };
     mediaQuery.addEventListener("change", handleMediaChange);
-
-    // Skip binding mouse listeners on touch/mobile devices
-    if (!mediaQuery.matches) {
-      return () => {
-        mediaQuery.removeEventListener("change", handleMediaChange);
-      };
-    }
 
     const moveCursor = (e: MouseEvent) => {
       cursorX.set(e.clientX);

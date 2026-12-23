@@ -6,6 +6,7 @@ import { LiveLyrics } from "./LiveLyrics";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { VolumeSlider } from "./VolumeSlider";
+import { GlowProgressBar } from "./GlowProgressBar";
 import { TearAnimation } from "./QueueItem";
 import { Song } from "@/types/music";
 import { MOCK_SONGS } from "@/lib/mockData";
@@ -229,22 +230,88 @@ export function ExpandedPlayer() {
 
           {/* Main Content (Split Screen) */}
           <div className="relative z-10 flex-1 flex flex-col lg:flex-row items-center justify-center px-6 lg:px-10 gap-8 lg:gap-16 min-h-0 w-full max-w-[100rem] mx-auto pb-48 md:pb-40">
-            {/* Left: Album Cover */}
+            {/* Left: Album Cover with Dynamic Vinyl & Ambient Halo */}
             <div className={cn(
               "w-full lg:w-[45%] flex items-center justify-center lg:justify-end shrink-0 transition-all duration-500",
               isLyricsVisible ? (isZenMode ? "hidden" : "hidden lg:flex") : "flex"
             )}>
-              <motion.img 
-                src={currentSong.albumArt} 
-                alt={currentSong.title}
-                className="w-[70%] sm:w-[60%] lg:w-[85%] aspect-square rounded-[1.5rem] lg:rounded-[2rem] object-cover"
-                initial={{ scale: 0.9, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ delay: 0.2 }}
-                style={{
-                  boxShadow: '0 30px 60px -15px rgba(0, 0, 0, 0.7)'
-                }}
-              />
+              <div className="relative w-[70%] sm:w-[60%] lg:w-[85%] aspect-square flex items-center justify-center">
+                {/* Ambient Theme Halo behind cover art (closest-side: zero blur cost, zero clipping) */}
+                <motion.div
+                  aria-hidden="true"
+                  className="absolute -inset-12 md:-inset-16 pointer-events-none"
+                  animate={{
+                    scale: isPlaying ? [1, 1.06, 1] : 0.96,
+                    opacity: isPlaying ? [0.75, 0.95, 0.75] : 0.45,
+                  }}
+                  transition={{
+                    duration: 4.5,
+                    repeat: isPlaying ? Infinity : 0,
+                    ease: "easeInOut",
+                  }}
+                  style={{
+                    background:
+                      "radial-gradient(closest-side, var(--theme-glow-1, rgba(99, 102, 241, 0.55)) 0%, var(--theme-glow-2, rgba(168, 85, 247, 0.24)) 46%, transparent 100%)",
+                  }}
+                />
+
+                {/* Peeking Spinning Vinyl Disc (slides out gently while playing) */}
+                <div
+                  aria-hidden="true"
+                  className={cn(
+                    "hidden sm:flex items-center justify-center absolute inset-[4%] rounded-full pointer-events-none transition-transform duration-700 ease-out",
+                    isPlaying ? "translate-x-[18%] md:translate-x-[22%]" : "translate-x-[4%]"
+                  )}
+                >
+                  <div
+                    className="w-full h-full rounded-full flex items-center justify-center shadow-[0_20px_50px_rgba(0,0,0,0.85)] border border-white/10"
+                    style={{
+                      animation: "spin 9s linear infinite",
+                      animationPlayState: isPlaying ? "running" : "paused",
+                      background:
+                        "conic-gradient(from 45deg, rgba(255,255,255,0.08) 0deg, transparent 50deg, rgba(255,255,255,0.05) 140deg, transparent 210deg, rgba(255,255,255,0.08) 290deg, transparent 360deg), repeating-radial-gradient(circle at center, #0c0c10 0px, #0c0c10 3px, #16161d 4px, #0a0a0e 5px)",
+                    }}
+                  >
+                    {/* Center vinyl label */}
+                    <div className="w-[34%] h-[34%] rounded-full overflow-hidden border-2 border-white/20 shadow-inner relative">
+                      <img
+                        src={currentSong.albumArt}
+                        alt=""
+                        className="w-full h-full object-cover opacity-90"
+                      />
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <div className="w-3.5 h-3.5 rounded-full bg-[#07070a] border border-white/30" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Album Cover Sleeve with Specular Glass Rim */}
+                <motion.div
+                  className="relative z-10 w-full h-full rounded-[1.5rem] lg:rounded-[2rem] overflow-hidden ring-1 ring-white/15"
+                  initial={{ scale: 0.9, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ delay: 0.2 }}
+                  style={{
+                    boxShadow: "0 30px 60px -15px rgba(0, 0, 0, 0.78)",
+                  }}
+                >
+                  <img
+                    src={currentSong.albumArt}
+                    alt={currentSong.title}
+                    className="w-full h-full object-cover"
+                  />
+                  {/* Subtle glass sleeve sheen */}
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 pointer-events-none"
+                    style={{
+                      background:
+                        "linear-gradient(135deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.02) 32%, transparent 55%)",
+                    }}
+                  />
+                </motion.div>
+              </div>
             </div>
 
             {/* Right: Lyrics Only */}
@@ -504,19 +571,7 @@ export function ExpandedPlayer() {
                 {/* Progress Bar Container */}
                 <div className="flex items-center gap-4 w-full">
                   <span className="text-xs font-semibold tabular-nums text-white/50">{formatTime(displayCurrentTime)}</span>
-                  <div 
-                    className="flex-1 h-1.5 bg-white/10 hover:bg-white/20 hover:h-2 transition-all rounded-full overflow-hidden cursor-pointer relative group"
-                    onClick={handleSeek}
-                  >
-                    <div 
-                      className="absolute inset-y-0 left-0 bg-white rounded-full transition-all pointer-events-none"
-                      style={{ width: `${progress * 100}%` }}
-                    />
-                    <div 
-                      className="absolute top-1/2 -translate-y-1/2 w-3 h-3 bg-white rounded-full shadow-[0_0_10px_rgba(255,255,255,0.8)] opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity" 
-                      style={{ left: `calc(${progress * 100}% - 6px)` }} 
-                    />
-                  </div>
+                  <GlowProgressBar progress={progress} onSeek={seek} />
                   <span className="text-xs font-semibold tabular-nums text-white/50">{formatTime(displayDuration)}</span>
                 </div>
 
@@ -601,7 +656,7 @@ export function ExpandedPlayer() {
                     <button onClick={toggleAlbum} className={`transition-colors ${isAlbumVisible ? "text-accent" : "text-white/50 hover:text-white"}`} title="Album info & suggestions">
                       <span className="material-symbols-outlined text-xl">album</span>
                     </button>
-                    <VolumeSlider volume={volume} setVolume={setVolume} className="w-36 ml-2" />
+                    <VolumeSlider volume={volume} setVolume={setVolume} className="w-auto ml-2" />
                   </div>
                 </div>
               </div>
@@ -632,15 +687,7 @@ export function ExpandedPlayer() {
 
                 {/* Progress Bar */}
                 <div className="flex flex-col gap-1 w-full mt-1">
-                  <div 
-                    className="w-full h-1.5 bg-white/10 rounded-full cursor-pointer relative"
-                    onClick={handleSeek}
-                  >
-                    <div 
-                      className="absolute inset-y-0 left-0 bg-white rounded-full pointer-events-none"
-                      style={{ width: `${progress * 100}%` }}
-                    />
-                  </div>
+                  <GlowProgressBar progress={progress} onSeek={seek} />
                   <div className="flex justify-between text-[10px] text-white/50 font-bold tabular-nums">
                     <span>{formatTime(displayCurrentTime)}</span>
                     <span>{formatTime(displayDuration)}</span>

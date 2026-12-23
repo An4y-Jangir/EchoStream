@@ -300,6 +300,15 @@ export function ConstellationLyrics({
   onToggleZen,
 }: ConstellationLyricsProps) {
   const { seek, duration, isPlaying } = usePlayer();
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    setIsMobile(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
 
   const constellationGroups = useMemo(() => buildConstellations(lyrics), [lyrics]);
 
@@ -477,7 +486,7 @@ export function ConstellationLyrics({
                     <circle r={36} fill="transparent" />
 
                     {isActive && appear > 0 && (
-                      <g filter="url(#flare-intense)" className="pointer-events-none animate-pulse" opacity={eased}>
+                      <g filter={!isMobile ? "url(#flare-intense)" : undefined} className="pointer-events-none animate-pulse" opacity={eased}>
                         <circle r={28} fill="rgba(192, 132, 252, 0.35)" />
                         <circle r={14} fill="rgba(255, 255, 255, 0.5)" />
                         <line x1={-38} y1={0} x2={38} y2={0} stroke="#ffffff" strokeWidth={1.8} opacity={0.9} />
@@ -490,7 +499,7 @@ export function ConstellationLyrics({
                     <path
                       d={STAR_PATH_4PT}
                       fill={sparkleFill}
-                      filter={isActive ? "url(#star-glow)" : undefined}
+                      filter={isActive && !isMobile ? "url(#star-glow)" : undefined}
                       style={{
                         transform: `scale(${sparkleScale})`,
                         transition: "transform 250ms ease, fill 250ms ease",
@@ -508,7 +517,7 @@ export function ConstellationLyrics({
                       fontSize={isActive ? 34 : 17}
                       fill={isActive ? "#ffffff" : "rgba(226, 232, 240, 0.85)"}
                       opacity={appear}
-                      filter={isActive ? "url(#word-glow)" : undefined}
+                      filter={isActive && !isMobile ? "url(#word-glow)" : undefined}
                       className="pointer-events-none"
                       style={{ transition: "font-size 250ms ease" }}
                     >

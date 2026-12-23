@@ -322,6 +322,46 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const isExpandedRef = useRef(isExpanded);
   useEffect(() => { isExpandedRef.current = isExpanded; }, [isExpanded]);
 
+  // Keep screen awake on mobile while actively playing so the OS doesn't suspend playback at ~50s
+  useEffect(() => {
+    if (typeof window === "undefined" || !("wakeLock" in navigator)) return;
+
+    let sentinel: any = null;
+    let cancelled = false;
+
+    const requestLock = async () => {
+      try {
+        if (isPlaying && !document.hidden) {
+          sentinel = await (navigator as any).wakeLock.request("screen");
+          if (cancelled && sentinel) {
+            sentinel.release().catch(() => {});
+          }
+        }
+      } catch {
+        // Ignore if battery saver or browser denies wakeLock
+      }
+    };
+
+    const handleVisibility = () => {
+      if (!document.hidden && isPlaying) {
+        requestLock();
+      }
+    };
+
+    if (isPlaying) {
+      requestLock();
+      document.addEventListener("visibilitychange", handleVisibility);
+    }
+
+    return () => {
+      cancelled = true;
+      document.removeEventListener("visibilitychange", handleVisibility);
+      if (sentinel) {
+        sentinel.release().catch(() => {});
+      }
+    };
+  }, [isPlaying]);
+
   // Handle YouTube Time Update loop
   useEffect(() => {
     let interval: NodeJS.Timeout;
@@ -543,6 +583,8 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
 
     audioRef1.current.preload = "auto";
     audioRef2.current.preload = "auto";
+    audioRef1.current.setAttribute("playsinline", "true");
+    audioRef2.current.setAttribute("playsinline", "true");
 
     audioRef1.current.volume = volume;
     audioRef2.current.volume = volume;
@@ -588,16 +630,24 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
         console.warn(`Failed to load audio source on element ${index}.`);
       };
 
+      const handleStalled = () => {
+        if (activeAudioIndexRef.current !== index || audio.paused) return;
+        // Nudge playback on mobile if network briefly stalled
+        audio.play().catch(() => {});
+      };
+
       audio.addEventListener('timeupdate', handleTimeUpdate);
       audio.addEventListener('loadedmetadata', handleLoadedMetadata);
       audio.addEventListener('ended', handleEnded);
       audio.addEventListener('error', handleError);
+      audio.addEventListener('stalled', handleStalled);
 
       return () => {
         audio.removeEventListener('timeupdate', handleTimeUpdate);
         audio.removeEventListener('loadedmetadata', handleLoadedMetadata);
         audio.removeEventListener('ended', handleEnded);
         audio.removeEventListener('error', handleError);
+        audio.removeEventListener('stalled', handleStalled);
       };
     };
 
@@ -1290,12 +1340,16 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
         closeStoryModal,
       }}
     >
-      <div className="hidden">
+      {/* Non-hidden offscreen YouTube container: mobile browsers throttle/suspend display:none or 0x0 iframes after ~45-60s */}
+      <div
+        aria-hidden="true"
+        className="fixed bottom-0 right-0 w-[200px] h-[200px] opacity-[0.001] pointer-events-none overflow-hidden -z-50"
+      >
         <YouTube
           videoId={ytVideoId || ""}
           opts={{
-            height: '0',
-            width: '0',
+            height: '200',
+            width: '200',
             playerVars: {
               autoplay: 1,
               controls: 0,

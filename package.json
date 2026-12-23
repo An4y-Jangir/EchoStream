@@ -9,6 +9,9 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@capacitor/android": "^8.6.2",
+    "@capacitor/cli": "^8.6.2",
+    "@capacitor/core": "^8.6.2",
     "@distube/ytdl-core": "^4.16.12",
     "ascii-reveal": "^0.3.0",
     "clsx": "^2.1.1",

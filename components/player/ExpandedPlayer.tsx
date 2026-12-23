@@ -176,7 +176,7 @@ export function ExpandedPlayer() {
           <div className="fixed inset-0 z-0 bg-[#07070a] overflow-hidden pointer-events-none">
             {/* Vibrant base bloom of artwork */}
             <div 
-              className="absolute inset-0 bg-cover bg-center transition-all duration-1000 opacity-40 scale-110 blur-[50px] saturate-200 mix-blend-screen transform-gpu"
+              className="absolute inset-0 bg-cover bg-center transition-all duration-1000 opacity-40 scale-110 blur-2xl md:blur-[50px] saturate-150 md:saturate-200 md:mix-blend-screen transform-gpu"
               style={{ backgroundImage: `url(${currentSong.albumArt})` }}
             />
             {/* Ambient Fluid Mesh Orbs (Analytical radial gradients, zero blur overhead) */}
@@ -497,7 +497,7 @@ export function ExpandedPlayer() {
                 isZenMode && !isBottomHovered ? "pointer-events-none" : "pointer-events-auto"
               )}
             >
-              <div className="glass-panel bg-black/40 backdrop-blur-2xl border border-white/10 rounded-3xl p-4 md:p-6 shadow-2xl flex flex-col gap-3 md:gap-4">
+              <div className="glass-panel bg-black/65 md:bg-black/40 backdrop-blur-md md:backdrop-blur-2xl border border-white/10 rounded-3xl p-4 md:p-6 shadow-2xl flex flex-col gap-3 md:gap-4">
               
               {/* Desktop Controls (hidden on mobile) */}
               <div className="hidden md:flex flex-col gap-4 w-full">

@@ -44,13 +44,19 @@ export function CanvasParticles() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    // Handle high DPI screens
+    const isMobileViewport = () => window.innerWidth < 768;
+    const getEffectiveDpr = () => {
+      const raw = window.devicePixelRatio || 1;
+      return isMobileViewport() ? Math.min(raw, 1.25) : raw;
+    };
+
+    // Handle high DPI screens (capped on mobile to save GPU fill rate)
     const handleResize = () => {
-      const dpr = window.devicePixelRatio || 1;
+      const dpr = getEffectiveDpr();
       const rect = canvas.getBoundingClientRect();
       canvas.width = rect.width * dpr;
       canvas.height = rect.height * dpr;
-      ctx.scale(dpr, dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
     window.addEventListener("resize", handleResize);
@@ -82,12 +88,16 @@ export function CanvasParticles() {
       let particleCount = 80;
       if (density === "low") particleCount = 30;
       if (density === "high") particleCount = 150;
+      if (isMobileViewport()) {
+        particleCount = Math.min(particleCount, 32);
+      }
 
       particles.length = 0;
       if (!enabled) return;
 
-      const width = canvas.width / (window.devicePixelRatio || 1);
-      const height = canvas.height / (window.devicePixelRatio || 1);
+      const dpr = getEffectiveDpr();
+      const width = canvas.width / dpr;
+      const height = canvas.height / dpr;
       for (let i = 0; i < particleCount; i++) {
         particles.push({
           x: Math.random() * width,
@@ -109,7 +119,12 @@ export function CanvasParticles() {
     lastTimeRef.current = performance.now() / 1000;
 
     const render = () => {
-      const dpr = window.devicePixelRatio || 1;
+      if (document.hidden) {
+        animationFrameId.current = requestAnimationFrame(render);
+        return;
+      }
+
+      const dpr = getEffectiveDpr();
       const w = canvas.width / dpr;
       const h = canvas.height / dpr;
       ctx.clearRect(0, 0, w, h);
@@ -238,7 +253,7 @@ export function CanvasParticles() {
   return (
     <canvas
       ref={canvasRef}
-      className="absolute inset-0 w-full h-full pointer-events-none z-0 mix-blend-screen opacity-70"
+      className="absolute inset-0 w-full h-full pointer-events-none z-0 md:mix-blend-screen opacity-70"
     />
   );
 }

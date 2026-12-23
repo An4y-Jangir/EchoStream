@@ -287,3 +287,26 @@ div[class*="rounded-"] > .glass-card {
   animation: ambient-float-3 20s ease-in-out infinite;
   will-change: transform;
 }
+
+/* Mobile PWA and Safe Area Settings */
+html, body {
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+
+@supports (padding-top: env(safe-area-inset-top)) {
+  body {
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+/* Mobile-only GPU optimization: keep desktop untouched while capping expensive blur passes on phones */
+@media (max-width: 767px) {
+  .backdrop-blur-2xl,
+  .backdrop-blur-xl {
+    --tw-backdrop-blur: blur(10px) !important;
+  }
+}
+

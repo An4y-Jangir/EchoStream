@@ -53,6 +53,13 @@ export function CustomCursor() {
     };
     mediaQuery.addEventListener("change", handleMediaChange);
 
+    // Skip binding mouse listeners on touch/mobile devices
+    if (!mediaQuery.matches) {
+      return () => {
+        mediaQuery.removeEventListener("change", handleMediaChange);
+      };
+    }
+
     const moveCursor = (e: MouseEvent) => {
       cursorX.set(e.clientX);
       cursorY.set(e.clientY);

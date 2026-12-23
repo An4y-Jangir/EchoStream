@@ -530,7 +530,7 @@ export function BottomPlayer() {
           </footer>
 
           {/* Mobile player footer */}
-          <footer className="relative flex md:hidden w-full glass-panel bg-black/80 backdrop-blur-xl rounded-2xl p-2 px-4 shadow-2xl items-center justify-between pointer-events-auto border border-white/5 overflow-hidden">
+          <footer className="relative flex md:hidden w-full glass-panel bg-black/85 backdrop-blur-md rounded-2xl p-2 px-4 shadow-2xl items-center justify-between pointer-events-auto border border-white/5 overflow-hidden">
             {/* Thin progress bar line at the top */}
             <div className="absolute top-0 left-0 right-0 h-0.5 bg-white/10 rounded-t-2xl overflow-hidden pointer-events-none">
               <div 

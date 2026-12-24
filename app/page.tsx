@@ -70,10 +70,10 @@ const MOOD_FILTERS = [
 
 const MOOD_THEMES: Record<string, { accent: string; glow1: string; glow2: string; glow3: string }> = {
   all: {
-    accent: "rgb(99, 102, 241)",
-    glow1: "rgba(99, 102, 241, 0.75)",
-    glow2: "rgba(236, 72, 153, 0.65)",
-    glow3: "rgba(59, 130, 246, 0.55)",
+    accent: "rgb(228, 228, 231)",
+    glow1: "rgba(255, 255, 255, 0.12)",
+    glow2: "rgba(161, 161, 170, 0.08)",
+    glow3: "rgba(228, 228, 231, 0.06)",
   },
   synthwave: {
     accent: "rgb(244, 63, 94)",
@@ -152,7 +152,7 @@ export default function Home() {
   const [userPfp, setUserPfp] = useState("/alex_pfp.png");
 
   const [isDynamicTheme, setIsDynamicTheme] = useState(true);
-  const [staticAccent, setStaticAccent] = useState("#6366f1");
+  const [staticAccent, setStaticAccent] = useState("#e4e4e7");
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -164,7 +164,7 @@ export default function Home() {
 
       const checkTheme = () => {
         setIsDynamicTheme(localStorage.getItem("echo-dynamic-theme") !== "false");
-        setStaticAccent(localStorage.getItem("echo-static-accent") || "#6366f1");
+        setStaticAccent(localStorage.getItem("echo-static-accent") || "#e4e4e7");
       };
       checkTheme();
       window.addEventListener("theme-change", checkTheme);
@@ -669,7 +669,7 @@ export default function Home() {
   return (
     <div className="flex h-screen overflow-hidden relative">
         {/* Apple Music Dynamic Liquid Ambient Canvas (Hardware Accelerated) */}
-        <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden transition-all duration-1000 ease-in-out bg-[#07070a]">
+        <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden transition-all duration-1000 ease-in-out bg-[#050507]">
           {/* Vibrant warm base blur of artwork if playing */}
           {currentSong && isDynamicTheme && (
             <div 
@@ -683,7 +683,7 @@ export default function Home() {
             className="absolute -top-[15%] -left-[10%] w-[85vw] h-[85vh] rounded-full opacity-80 transition-all duration-1000 animate-ambient-1 transform-gpu"
             style={{ 
               background: isDynamicTheme 
-                ? 'radial-gradient(circle closest-side at 40% 40%, var(--theme-glow-1, rgba(99, 102, 241, 0.75)) 0%, var(--theme-glow-1, rgba(99, 102, 241, 0.4)) 45%, var(--theme-glow-1, rgba(99, 102, 241, 0.12)) 75%, transparent 100%)' 
+                ? 'radial-gradient(circle closest-side at 40% 40%, var(--theme-glow-1, rgba(255, 255, 255, 0.09)) 0%, var(--theme-glow-1, rgba(255, 255, 255, 0.05)) 45%, var(--theme-glow-1, rgba(255, 255, 255, 0.015)) 75%, transparent 100%)' 
                 : `radial-gradient(circle closest-side at 40% 40%, ${staticAccent} 0%, transparent 100%)`,
             }}
           />
@@ -693,7 +693,7 @@ export default function Home() {
             className="absolute -bottom-[15%] -right-[10%] w-[80vw] h-[80vh] rounded-full opacity-75 transition-all duration-1000 animate-ambient-2 transform-gpu"
             style={{ 
               background: isDynamicTheme 
-                ? 'radial-gradient(circle closest-side at 60% 60%, var(--theme-glow-2, rgba(236, 72, 153, 0.65)) 0%, var(--theme-glow-2, rgba(236, 72, 153, 0.35)) 45%, var(--theme-glow-2, rgba(236, 72, 153, 0.1)) 75%, transparent 100%)' 
+                ? 'radial-gradient(circle closest-side at 60% 60%, var(--theme-glow-2, rgba(161, 161, 170, 0.07)) 0%, var(--theme-glow-2, rgba(161, 161, 170, 0.04)) 45%, var(--theme-glow-2, rgba(161, 161, 170, 0.01)) 75%, transparent 100%)' 
                 : `radial-gradient(circle closest-side at 60% 60%, ${staticAccent} 0%, transparent 100%)`,
             }}
           />
@@ -703,7 +703,7 @@ export default function Home() {
             className="absolute top-[20%] left-[20%] w-[70vw] h-[70vh] rounded-full opacity-70 transition-all duration-1000 animate-ambient-3 transform-gpu"
             style={{ 
               background: isDynamicTheme 
-                ? 'radial-gradient(circle closest-side at 50% 50%, var(--theme-glow-3, rgba(59, 130, 246, 0.55)) 0%, var(--theme-glow-3, rgba(59, 130, 246, 0.3)) 45%, var(--theme-glow-3, rgba(59, 130, 246, 0.08)) 75%, transparent 100%)' 
+                ? 'radial-gradient(circle closest-side at 50% 50%, var(--theme-glow-3, rgba(228, 228, 231, 0.06)) 0%, var(--theme-glow-3, rgba(228, 228, 231, 0.03)) 45%, var(--theme-glow-3, rgba(228, 228, 231, 0.01)) 75%, transparent 100%)' 
                 : 'transparent',
             }}
           />
@@ -1032,7 +1032,7 @@ export default function Home() {
                 <motion.span
                   variants={{
                     initial: { x: 0, scale: 1 },
-                    hovered: navIndex > 0 ? { x: -3, scale: 1.2, color: "var(--theme-accent, #6366f1)" } : {},
+                    hovered: navIndex > 0 ? { x: -3, scale: 1.2, color: "var(--theme-accent, #e4e4e7)" } : {},
                     tap: navIndex > 0 ? { scale: 0.9 } : {}
                   }}
                   initial="initial"
@@ -1057,7 +1057,7 @@ export default function Home() {
                 <motion.span
                   variants={{
                     initial: { x: 0, scale: 1 },
-                    hovered: navIndex < navHistory.length - 1 ? { x: 3, scale: 1.2, color: "var(--theme-accent, #6366f1)" } : {},
+                    hovered: navIndex < navHistory.length - 1 ? { x: 3, scale: 1.2, color: "var(--theme-accent, #e4e4e7)" } : {},
                     tap: navIndex < navHistory.length - 1 ? { scale: 0.9 } : {}
                   }}
                   initial="initial"
@@ -1127,7 +1127,7 @@ export default function Home() {
               <button 
                 onClick={() => setActiveTab('favorites')}
                 className={cn("px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all border", 
-                  activeTab === 'favorites' ? "bg-accent text-white border-accent" : "bg-white/5 text-slate-400 border-white/5"
+                  activeTab === 'favorites' ? "bg-white text-black border-white" : "bg-white/5 text-slate-400 border-white/5"
                 )}
               >
                 Favorites
@@ -1135,7 +1135,7 @@ export default function Home() {
               <button 
                 onClick={() => setActiveTab('recent')}
                 className={cn("px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all border", 
-                  activeTab === 'recent' ? "bg-accent text-white border-accent" : "bg-white/5 text-slate-400 border-white/5"
+                  activeTab === 'recent' ? "bg-white text-black border-white" : "bg-white/5 text-slate-400 border-white/5"
                 )}
               >
                 Recent
@@ -1143,7 +1143,7 @@ export default function Home() {
               <button 
                 onClick={() => setActiveTab('local')}
                 className={cn("px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all border", 
-                  activeTab === 'local' ? "bg-accent text-white border-accent" : "bg-white/5 text-slate-400 border-white/5"
+                  activeTab === 'local' ? "bg-white text-black border-white" : "bg-white/5 text-slate-400 border-white/5"
                 )}
               >
                 Local
@@ -1153,7 +1153,7 @@ export default function Home() {
                   key={p.id}
                   onClick={() => { setActiveTab('playlist'); setSelectedPlaylistId(p.id); }}
                   className={cn("px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all border", 
-                    activeTab === 'playlist' && selectedPlaylistId === p.id ? "bg-accent text-white border-accent" : "bg-white/5 text-slate-400 border-white/5"
+                    activeTab === 'playlist' && selectedPlaylistId === p.id ? "bg-white text-black border-white" : "bg-white/5 text-slate-400 border-white/5"
                   )}
                 >
                   {p.title}
@@ -1201,7 +1201,7 @@ export default function Home() {
                         playSong(randomSong, displaySongs);
                       }
                     }}
-                    className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent hover:bg-accent/90 text-white text-xs font-bold transition-all shadow-lg shadow-accent/25 hover:scale-105 active:scale-95 cursor-pointer"
+                    className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-white hover:bg-slate-100 text-black text-xs font-bold transition-all shadow-lg shadow-white/10 hover:scale-105 active:scale-95 cursor-pointer"
                   >
                     <span className="material-symbols-outlined text-sm fill-[1]">shuffle</span>
                     Quick Mix
@@ -1225,9 +1225,9 @@ export default function Home() {
                         setActiveTab('favorites');
                       }
                     }}
-                    className="group relative flex items-center gap-3 p-2.5 pr-3 rounded-2xl bg-gradient-to-r from-accent/20 to-pink-500/10 border border-white/5 hover:border-accent/40 backdrop-blur-md cursor-pointer transition-all hover:bg-white/[0.06] overflow-hidden"
+                    className="group relative flex items-center gap-3 p-2.5 pr-3 rounded-2xl bg-white/[0.04] border border-white/10 hover:border-white/25 backdrop-blur-md cursor-pointer transition-all hover:bg-white/[0.08] overflow-hidden"
                   >
-                    <div className="size-11 rounded-xl bg-gradient-to-br from-accent to-pink-500 flex items-center justify-center flex-shrink-0 shadow-md">
+                    <div className="size-11 rounded-xl bg-white/15 border border-white/10 flex items-center justify-center flex-shrink-0 shadow-md">
                       <span className="material-symbols-outlined text-white text-xl fill-[1]">favorite</span>
                     </div>
                     <div className="overflow-hidden flex-1">
@@ -1260,7 +1260,7 @@ export default function Home() {
                         <p className="text-xs font-bold text-white truncate">{tile.title}</p>
                         <p className="text-[10px] text-slate-400 truncate">{tile.artist}</p>
                       </div>
-                      <button className="size-7 rounded-full bg-accent text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all shadow-md transform translate-x-2 group-hover:translate-x-0 flex-shrink-0">
+                      <button className="size-7 rounded-full bg-white text-black flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all shadow-md transform translate-x-2 group-hover:translate-x-0 flex-shrink-0">
                         <span className="material-symbols-outlined text-base fill-[1]">play_arrow</span>
                       </button>
                     </div>
@@ -1276,10 +1276,10 @@ export default function Home() {
                 className="relative"
               >
                 <GlowWrapper className="rounded-[2.5rem]" glowOpacity={0.35}>
-                  <div className={`relative overflow-hidden rounded-[2.5rem] border border-white/10 bg-gradient-to-br ${currentSpotlight.accentColor} p-6 md:p-10 backdrop-blur-2xl transition-all duration-700`}>
+                  <div className="relative overflow-hidden rounded-[2.5rem] border border-white/10 bg-white/[0.03] p-6 md:p-10 backdrop-blur-2xl transition-all duration-700">
                     {/* Ambient Glow Orbs */}
-                    <div className="absolute -right-20 -top-20 size-80 rounded-full bg-accent/20 blur-3xl pointer-events-none" />
-                    <div className="absolute -left-20 -bottom-20 size-80 rounded-full bg-purple-500/15 blur-3xl pointer-events-none" />
+                    <div className="absolute -right-20 -top-20 size-80 rounded-full bg-white/[0.06] blur-3xl pointer-events-none" />
+                    <div className="absolute -left-20 -bottom-20 size-80 rounded-full bg-white/[0.04] blur-3xl pointer-events-none" />
 
                     <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-8 md:gap-12">
                       {/* Left Content */}
@@ -1354,10 +1354,10 @@ export default function Home() {
 
                           <button
                             onClick={() => openStoryModal(currentSpotlight.song)}
-                            className="flex items-center gap-1.5 px-4 py-3.5 rounded-full bg-gradient-to-r from-purple-500/20 to-pink-500/20 hover:from-purple-500/30 hover:to-pink-500/30 text-white font-bold text-xs transition-all border border-pink-500/30 backdrop-blur-md hover:scale-105 active:scale-95 cursor-pointer shadow-lg shadow-pink-500/10"
+                            className="flex items-center gap-1.5 px-4 py-3.5 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-xs transition-all border border-white/15 backdrop-blur-md hover:scale-105 active:scale-95 cursor-pointer shadow-lg"
                             title="Generate 9:16 Story Card (made by Anay)"
                           >
-                            <span className="material-symbols-outlined text-lg text-pink-400">auto_awesome</span>
+                            <span className="material-symbols-outlined text-lg text-white">auto_awesome</span>
                             <span>Story Card</span>
                           </button>
                         </div>
@@ -1453,13 +1453,13 @@ export default function Home() {
                           className={cn(
                             "relative flex items-center gap-2.5 rounded-full font-bold whitespace-nowrap select-none cursor-pointer border transition-colors duration-200 flex-shrink-0",
                             isSelected
-                              ? "px-6 py-3.5 text-sm bg-gradient-to-r from-accent via-indigo-600 to-purple-600 text-white border-accent/80 shadow-[0_8px_32px_rgba(99,102,241,0.4)]"
+                              ? "px-6 py-3.5 text-sm bg-white text-black border-white/80 shadow-[0_8px_32px_rgba(255,255,255,0.16)]"
                               : "px-4.5 py-2.5 text-xs bg-white/[0.04] text-slate-400 border-white/5 hover:text-white hover:border-white/20 hover:bg-white/[0.08]"
                           )}
                         >
                           <motion.span 
                             layout="position"
-                            className={cn("material-symbols-outlined text-base transition-colors", isSelected ? "text-white" : "text-slate-400")}
+                            className={cn("material-symbols-outlined text-base transition-colors", isSelected ? "text-black" : "text-slate-400")}
                           >
                             {mood.icon}
                           </motion.span>
@@ -1470,7 +1470,7 @@ export default function Home() {
                           {isSelected && (
                             <motion.span
                               layoutId="active-mood-dot"
-                              className="size-1.5 rounded-full bg-white shadow-[0_0_8px_#ffffff] flex-shrink-0 ml-0.5"
+                              className="size-1.5 rounded-full bg-black flex-shrink-0 ml-0.5"
                               transition={{
                                 type: "spring",
                                 stiffness: 450,
@@ -1542,7 +1542,7 @@ export default function Home() {
                               </div>
                             ) : (
                               <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                                <div className="size-9 rounded-full bg-accent text-white flex items-center justify-center shadow-md">
+                                <div className="size-9 rounded-full bg-white text-black flex items-center justify-center shadow-md">
                                   <span className="material-symbols-outlined text-xl fill-[1]">play_arrow</span>
                                 </div>
                               </div>
@@ -1786,52 +1786,52 @@ export default function Home() {
                       const name = prompt("Enter playlist name:");
                       if (name) createPlaylist(name);
                     }}
-                    className="p-4 rounded-2xl bg-white/[0.02] border border-white/5 hover:border-pink-500/40 hover:bg-white/[0.04] transition-all cursor-pointer group flex items-center gap-4"
+                    className="p-4 rounded-2xl bg-white/[0.02] border border-white/5 hover:border-white/25 hover:bg-white/[0.05] transition-all cursor-pointer group flex items-center gap-4"
                   >
-                    <div className="size-12 rounded-xl bg-pink-500/10 text-pink-400 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
+                    <div className="size-12 rounded-xl bg-white/10 text-white/90 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
                       <span className="material-symbols-outlined text-2xl">playlist_add</span>
                     </div>
                     <div className="overflow-hidden">
-                      <h4 className="text-xs font-bold text-white group-hover:text-pink-400 transition-colors">Create Playlist</h4>
+                      <h4 className="text-xs font-bold text-white transition-colors">Create Playlist</h4>
                       <p className="text-[10px] text-slate-400 truncate mt-0.5">Custom artwork & curation</p>
                     </div>
                   </div>
 
                   <div
                     onClick={() => toggleExpanded()}
-                    className="p-4 rounded-2xl bg-white/[0.02] border border-white/5 hover:border-cyan-500/40 hover:bg-white/[0.04] transition-all cursor-pointer group flex items-center gap-4"
+                    className="p-4 rounded-2xl bg-white/[0.02] border border-white/5 hover:border-white/25 hover:bg-white/[0.05] transition-all cursor-pointer group flex items-center gap-4"
                   >
-                    <div className="size-12 rounded-xl bg-cyan-500/10 text-cyan-400 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
+                    <div className="size-12 rounded-xl bg-white/10 text-white/90 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
                       <span className="material-symbols-outlined text-2xl">graphic_eq</span>
                     </div>
                     <div className="overflow-hidden">
-                      <h4 className="text-xs font-bold text-white group-hover:text-cyan-400 transition-colors">Live Visualizer</h4>
+                      <h4 className="text-xs font-bold text-white transition-colors">Live Visualizer</h4>
                       <p className="text-[10px] text-slate-400 truncate mt-0.5">Real-time reactive canvas</p>
                     </div>
                   </div>
 
                   <div
                     onClick={() => openStoryModal(currentSong || SPOTLIGHT_TRACKS[0].song)}
-                    className="p-4 rounded-2xl bg-white/[0.02] border border-white/5 hover:border-rose-500/40 hover:bg-white/[0.04] transition-all cursor-pointer group flex items-center gap-4"
+                    className="p-4 rounded-2xl bg-white/[0.02] border border-white/5 hover:border-white/25 hover:bg-white/[0.05] transition-all cursor-pointer group flex items-center gap-4"
                   >
-                    <div className="size-12 rounded-xl bg-rose-500/10 text-rose-400 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
+                    <div className="size-12 rounded-xl bg-white/10 text-white/90 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
                       <span className="material-symbols-outlined text-2xl">auto_awesome</span>
                     </div>
                     <div className="overflow-hidden">
-                      <h4 className="text-xs font-bold text-white group-hover:text-rose-400 transition-colors">Story Generator</h4>
+                      <h4 className="text-xs font-bold text-white transition-colors">Story Generator</h4>
                       <p className="text-[10px] text-slate-400 truncate mt-0.5">9:16 Insta & TikTok cards</p>
                     </div>
                   </div>
 
                   <div
                     onClick={() => setActiveTab('settings')}
-                    className="p-4 rounded-2xl bg-white/[0.02] border border-white/5 hover:border-purple-500/40 hover:bg-white/[0.04] transition-all cursor-pointer group flex items-center gap-4"
+                    className="p-4 rounded-2xl bg-white/[0.02] border border-white/5 hover:border-white/25 hover:bg-white/[0.05] transition-all cursor-pointer group flex items-center gap-4"
                   >
-                    <div className="size-12 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
+                    <div className="size-12 rounded-xl bg-white/10 text-white/90 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
                       <span className="material-symbols-outlined text-2xl">palette</span>
                     </div>
                     <div className="overflow-hidden">
-                      <h4 className="text-xs font-bold text-white group-hover:text-purple-400 transition-colors">Theme & Accent</h4>
+                      <h4 className="text-xs font-bold text-white transition-colors">Theme & Accent</h4>
                       <p className="text-[10px] text-slate-400 truncate mt-0.5">Dynamic artwork lighting</p>
                     </div>
                   </div>
@@ -1887,7 +1887,7 @@ export default function Home() {
                           <button onClick={(e) => { e.stopPropagation(); addToQueue(song); triggerQueueFlight(song, e.currentTarget.getBoundingClientRect()); }} className="size-8 bg-white/5 hover:bg-white/20 text-white rounded-full flex items-center justify-center transition-colors" title="Add to Queue">
                             <span className="material-symbols-outlined fill-[1] text-sm">queue_music</span>
                           </button>
-                          <button className="size-8 bg-accent text-white rounded-full flex items-center justify-center shadow-lg pointer-events-none">
+                          <button className="size-8 bg-white text-black rounded-full flex items-center justify-center shadow-lg pointer-events-none">
                             <span className="material-symbols-outlined fill-[1] text-base">play_arrow</span>
                           </button>
                         </div>
@@ -1940,7 +1940,7 @@ export default function Home() {
                           <button onClick={(e) => { e.stopPropagation(); addToQueue(song); triggerQueueFlight(song, e.currentTarget.getBoundingClientRect()); }} className="size-10 bg-white/10 hover:bg-white/20 text-white rounded-full flex items-center justify-center transition-colors" title="Add to Queue">
                             <span className="material-symbols-outlined fill-[1] text-[20px]">queue_music</span>
                           </button>
-                          <button className="size-10 bg-accent text-white rounded-full flex items-center justify-center shadow-lg pointer-events-none">
+                          <button className="size-10 bg-white text-black rounded-full flex items-center justify-center shadow-lg pointer-events-none">
                             <span className="material-symbols-outlined fill-[1]">play_arrow</span>
                           </button>
                         </div>
@@ -1991,7 +1991,7 @@ export default function Home() {
                           <button onClick={(e) => { e.stopPropagation(); addToQueue(song); triggerQueueFlight(song, e.currentTarget.getBoundingClientRect()); }} className="size-10 bg-white/10 hover:bg-white/20 text-white rounded-full flex items-center justify-center transition-colors" title="Add to Queue">
                             <span className="material-symbols-outlined fill-[1] text-[20px]">queue_music</span>
                           </button>
-                          <button className="size-10 bg-accent text-white rounded-full flex items-center justify-center shadow-lg pointer-events-none">
+                          <button className="size-10 bg-white text-black rounded-full flex items-center justify-center shadow-lg pointer-events-none">
                             <span className="material-symbols-outlined fill-[1]">play_arrow</span>
                           </button>
                         </div>
@@ -2036,7 +2036,7 @@ export default function Home() {
                             <button onClick={(e) => { e.stopPropagation(); addToQueue(song); triggerQueueFlight(song, e.currentTarget.getBoundingClientRect()); }} className="size-10 bg-white/10 hover:bg-white/20 text-white rounded-full flex items-center justify-center transition-colors" title="Add to Queue">
                               <span className="material-symbols-outlined fill-[1] text-[20px]">queue_music</span>
                             </button>
-                            <button className="size-10 bg-accent text-white rounded-full flex items-center justify-center shadow-lg pointer-events-none">
+                            <button className="size-10 bg-white text-black rounded-full flex items-center justify-center shadow-lg pointer-events-none">
                               <span className="material-symbols-outlined fill-[1]">play_arrow</span>
                             </button>
                           </div>
@@ -2773,7 +2773,7 @@ export default function Home() {
                         alert("Playlist name cannot be empty!");
                       }
                     }}
-                    className="bg-accent text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all hover:scale-105 active:scale-95 uppercase tracking-wider shadow-lg shadow-accent/25"
+                    className="bg-white hover:bg-slate-100 text-black px-5 py-2.5 rounded-xl text-xs font-bold transition-all hover:scale-105 active:scale-95 uppercase tracking-wider shadow-lg shadow-white/10"
                   >
                     Save Changes
                   </button>

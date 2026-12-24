@@ -63,11 +63,11 @@ export function CanvasParticles() {
     handleResize();
 
     // Cached theme colors to avoid expensive getComputedStyle inside the 60/120fps render loop
-    let cachedThemeColors = { r: 99, g: 102, b: 241 };
+    let cachedThemeColors = { r: 228, g: 228, b: 231 };
     const updateThemeColors = () => {
       if (typeof window === "undefined") return;
       const rootStyle = getComputedStyle(document.documentElement);
-      const accent = rootStyle.getPropertyValue("--theme-accent").trim() || "rgb(99, 102, 241)";
+      const accent = rootStyle.getPropertyValue("--theme-accent").trim() || "rgb(228, 228, 231)";
       const numbers = accent.match(/\d+/g);
       if (numbers && numbers.length >= 3) {
         cachedThemeColors = {

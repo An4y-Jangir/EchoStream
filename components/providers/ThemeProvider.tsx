@@ -57,12 +57,12 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         r: parseInt(result[1], 16),
         g: parseInt(result[2], 16),
         b: parseInt(result[3], 16)
-      } : { r: 99, g: 102, b: 241 };
+      } : { r: 228, g: 228, b: 231 };
     };
 
     const applyTheme = async () => {
       const isDynamic = localStorage.getItem("echo-dynamic-theme") !== "false";
-      const staticAccent = localStorage.getItem("echo-static-accent") || "#6366f1";
+      const staticAccent = localStorage.getItem("echo-static-accent") || "#e4e4e7";
 
       if (!isDynamic) {
         const { r, g, b } = hexToRgb(staticAccent);
@@ -80,12 +80,12 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       }
 
       if (!currentSong?.albumArt) {
-        document.documentElement.style.setProperty("--theme-accent", "rgb(129, 140, 248)");
-        document.documentElement.style.setProperty("--theme-glow-1", "rgba(99, 102, 241, 0.75)");
-        document.documentElement.style.setProperty("--theme-glow-2", "rgba(236, 72, 153, 0.65)");
-        document.documentElement.style.setProperty("--theme-glow-3", "rgba(59, 130, 246, 0.55)");
-        document.documentElement.style.setProperty("--theme-bg-glow1", "rgba(99, 102, 241, 0.25)");
-        document.documentElement.style.setProperty("--theme-bg-glow2", "rgba(236, 72, 153, 0.2)");
+        document.documentElement.style.setProperty("--theme-accent", "rgb(228, 228, 231)");
+        document.documentElement.style.setProperty("--theme-glow-1", "rgba(255, 255, 255, 0.12)");
+        document.documentElement.style.setProperty("--theme-glow-2", "rgba(161, 161, 170, 0.08)");
+        document.documentElement.style.setProperty("--theme-glow-3", "rgba(228, 228, 231, 0.06)");
+        document.documentElement.style.setProperty("--theme-bg-glow1", "rgba(255, 255, 255, 0.08)");
+        document.documentElement.style.setProperty("--theme-bg-glow2", "rgba(161, 161, 170, 0.05)");
         return;
       }
 

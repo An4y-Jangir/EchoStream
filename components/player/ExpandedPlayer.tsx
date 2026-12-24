@@ -175,7 +175,7 @@ export function ExpandedPlayer() {
           className="fixed inset-0 z-50 flex flex-col overflow-y-auto origin-bottom text-white no-scrollbar"
         >
           {/* Apple Music Liquid Ambient Background (Hardware Accelerated) */}
-          <div className="fixed inset-0 z-0 bg-[#07070a] overflow-hidden pointer-events-none">
+          <div className="fixed inset-0 z-0 bg-[#050507] overflow-hidden pointer-events-none">
             {/* Vibrant base bloom of artwork */}
             <div 
               className="absolute inset-0 bg-cover bg-center transition-all duration-1000 opacity-40 scale-110 blur-2xl md:blur-[50px] saturate-150 md:saturate-200 md:mix-blend-screen transform-gpu"
@@ -185,19 +185,19 @@ export function ExpandedPlayer() {
             <div 
               className="absolute -top-[15%] -left-[10%] w-[85vw] h-[85vh] rounded-full opacity-80 animate-ambient-1 transform-gpu"
               style={{ 
-                background: 'radial-gradient(circle closest-side at 40% 40%, var(--theme-glow-1, rgba(99, 102, 241, 0.75)) 0%, var(--theme-glow-1, rgba(99, 102, 241, 0.4)) 45%, var(--theme-glow-1, rgba(99, 102, 241, 0.12)) 75%, transparent 100%)',
+                background: 'radial-gradient(circle closest-side at 40% 40%, var(--theme-glow-1, rgba(255, 255, 255, 0.09)) 0%, var(--theme-glow-1, rgba(255, 255, 255, 0.05)) 45%, var(--theme-glow-1, rgba(255, 255, 255, 0.015)) 75%, transparent 100%)',
               }}
             />
             <div 
               className="absolute -bottom-[15%] -right-[10%] w-[80vw] h-[80vh] rounded-full opacity-75 animate-ambient-2 transform-gpu"
               style={{ 
-                background: 'radial-gradient(circle closest-side at 60% 60%, var(--theme-glow-2, rgba(236, 72, 153, 0.65)) 0%, var(--theme-glow-2, rgba(236, 72, 153, 0.35)) 45%, var(--theme-glow-2, rgba(236, 72, 153, 0.1)) 75%, transparent 100%)',
+                background: 'radial-gradient(circle closest-side at 60% 60%, var(--theme-glow-2, rgba(161, 161, 170, 0.07)) 0%, var(--theme-glow-2, rgba(161, 161, 170, 0.04)) 45%, var(--theme-glow-2, rgba(161, 161, 170, 0.01)) 75%, transparent 100%)',
               }}
             />
             <div 
               className="absolute top-[25%] left-[20%] w-[70vw] h-[70vh] rounded-full opacity-70 animate-ambient-3 transform-gpu"
               style={{ 
-                background: 'radial-gradient(circle closest-side at 50% 50%, var(--theme-glow-3, rgba(59, 130, 246, 0.55)) 0%, var(--theme-glow-3, rgba(59, 130, 246, 0.3)) 45%, var(--theme-glow-3, rgba(59, 130, 246, 0.08)) 75%, transparent 100%)',
+                background: 'radial-gradient(circle closest-side at 50% 50%, var(--theme-glow-3, rgba(228, 228, 231, 0.06)) 0%, var(--theme-glow-3, rgba(228, 228, 231, 0.03)) 45%, var(--theme-glow-3, rgba(228, 228, 231, 0.01)) 75%, transparent 100%)',
               }}
             />
             {/* Subtle Vignette for crisp lyrics & typography */}
@@ -252,7 +252,7 @@ export function ExpandedPlayer() {
                   }}
                   style={{
                     background:
-                      "radial-gradient(closest-side, var(--theme-glow-1, rgba(99, 102, 241, 0.55)) 0%, var(--theme-glow-2, rgba(168, 85, 247, 0.24)) 46%, transparent 100%)",
+                      "radial-gradient(closest-side, var(--theme-glow-1, rgba(255, 255, 255, 0.14)) 0%, var(--theme-glow-2, rgba(228, 228, 231, 0.06)) 46%, transparent 100%)",
                   }}
                 />
 

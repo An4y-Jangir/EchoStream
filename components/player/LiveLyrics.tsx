@@ -133,12 +133,12 @@ export function LiveLyrics({
         className={cn(
           "flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer",
           lyricsStyle === "constellation"
-            ? "bg-gradient-to-r from-purple-500/50 to-indigo-500/50 text-white border border-purple-400/40 shadow-[0_0_15px_rgba(168,85,247,0.35)]"
+            ? "bg-white/20 text-white border border-white/25 shadow-[0_0_15px_rgba(255,255,255,0.16)]"
             : "text-slate-400 hover:text-white"
         )}
         title="Cosmic Star Map Constellation Lyrics"
       >
-        <span className="material-symbols-outlined text-sm text-purple-300">auto_awesome</span>
+        <span className="material-symbols-outlined text-sm text-white">auto_awesome</span>
         <span>Constellation</span>
       </button>
       <button

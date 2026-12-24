@@ -353,7 +353,7 @@ export function ConstellationLyrics({
   if (!lyrics || lyrics.length === 0 || !activeGroup) {
     return (
       <div className="w-full h-full flex flex-col items-center justify-center text-slate-500 py-16">
-        <span className="material-symbols-outlined text-4xl text-purple-400/50 mb-2 animate-pulse">auto_awesome</span>
+        <span className="material-symbols-outlined text-4xl text-white/50 mb-2 animate-pulse">auto_awesome</span>
         <p className="text-sm font-medium">Constellation star chart mapping in progress...</p>
       </div>
     );
@@ -369,11 +369,11 @@ export function ConstellationLyrics({
         borderRadius: { duration: 0.5, ease: "easeInOut" },
       }}
       className={cn(
-        "relative flex items-center justify-center overflow-hidden select-none bg-[#040409] border-purple-500/25",
+        "relative flex items-center justify-center overflow-hidden select-none bg-[#040407] border-white/15",
         isZenMode
           ? "fixed inset-0 z-50 w-screen h-screen border-0"
           : "w-full h-[65vh] sm:h-[70vh] lg:h-[78vh] border-2",
-        "shadow-[0_0_30px_rgba(168,85,247,0.25),inset_0_0_60px_rgba(168,85,247,0.18)]"
+        "shadow-[0_0_30px_rgba(255,255,255,0.08),inset_0_0_60px_rgba(255,255,255,0.05)]"
       )}
     >
       {onToggleZen && (
@@ -391,14 +391,14 @@ export function ConstellationLyrics({
         <svg viewBox={`0 0 ${VIEW_W} ${VIEW_H}`} className="w-full h-full" preserveAspectRatio="xMidYMid meet">
           <defs>
             <linearGradient id="starlight-active-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#ffffff" stopOpacity="0.9" />
-              <stop offset="50%" stopColor="#c084fc" stopOpacity="0.8" />
-              <stop offset="100%" stopColor="#818cf8" stopOpacity="0.6" />
+              <stop offset="0%" stopColor="#ffffff" stopOpacity="0.95" />
+              <stop offset="50%" stopColor="#e2e8f0" stopOpacity="0.8" />
+              <stop offset="100%" stopColor="#94a3b8" stopOpacity="0.55" />
             </linearGradient>
 
             <linearGradient id="shooting-star-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#c084fc" stopOpacity="0" />
-              <stop offset="55%" stopColor="#c084fc" stopOpacity="0.55" />
+              <stop offset="0%" stopColor="#e2e8f0" stopOpacity="0" />
+              <stop offset="55%" stopColor="#e2e8f0" stopOpacity="0.55" />
               <stop offset="100%" stopColor="#ffffff" stopOpacity="0.95" />
             </linearGradient>
 
@@ -453,7 +453,7 @@ export function ConstellationLyrics({
                   strokeLinecap="round"
                 />
                 <circle cx={0} cy={0} r={3.2} fill="#ffffff" />
-                <circle cx={0} cy={0} r={9} fill="rgba(192, 132, 252, 0.35)" />
+                <circle cx={0} cy={0} r={9} fill="rgba(255, 255, 255, 0.28)" />
               </g>
             </motion.g>
           </AnimatePresence>
@@ -481,8 +481,8 @@ export function ConstellationLyrics({
                 const stroke = drawing
                   ? "url(#starlight-active-grad)"
                   : e.kind === "chain"
-                  ? "rgba(192, 132, 252, 0.55)"
-                  : "rgba(255, 255, 255, 0.22)";
+                  ? "rgba(255, 255, 255, 0.45)"
+                  : "rgba(255, 255, 255, 0.2)";
 
                 return (
                   <line
@@ -522,12 +522,12 @@ export function ConstellationLyrics({
 
                     {isActive && appear > 0 && (
                       <g filter={!isMobile ? "url(#flare-intense)" : undefined} className="pointer-events-none animate-pulse" opacity={eased}>
-                        <circle r={28} fill="rgba(192, 132, 252, 0.35)" />
-                        <circle r={14} fill="rgba(255, 255, 255, 0.5)" />
+                        <circle r={28} fill="rgba(255, 255, 255, 0.24)" />
+                        <circle r={14} fill="rgba(255, 255, 255, 0.48)" />
                         <line x1={-38} y1={0} x2={38} y2={0} stroke="#ffffff" strokeWidth={1.8} opacity={0.9} />
                         <line x1={0} y1={-38} x2={0} y2={38} stroke="#ffffff" strokeWidth={1.8} opacity={0.9} />
-                        <line x1={-20} y1={-20} x2={20} y2={20} stroke="#c084fc" strokeWidth={1.4} opacity={0.7} />
-                        <line x1={20} y1={-20} x2={-20} y2={20} stroke="#c084fc" strokeWidth={1.4} opacity={0.7} />
+                        <line x1={-20} y1={-20} x2={20} y2={20} stroke="#e2e8f0" strokeWidth={1.4} opacity={0.65} />
+                        <line x1={20} y1={-20} x2={-20} y2={20} stroke="#e2e8f0" strokeWidth={1.4} opacity={0.65} />
                       </g>
                     )}
 

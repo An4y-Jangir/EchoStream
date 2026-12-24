@@ -7,7 +7,7 @@ import { ExpandedPlayer } from "@/components/player/ExpandedPlayer";
 import { useRef, useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { Song, Playlist } from "@/types/music";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, LayoutGroup } from "framer-motion";
 import { AddToPlaylistModal } from "@/components/modals/AddToPlaylistModal";
 import { GlowWrapper } from "@/components/ui/GlowWrapper";
 import { TextRoll } from "@/components/ui/TextRoll";
@@ -15,6 +15,12 @@ import { SettingsPage } from "@/components/ui/SettingsPage";
 import { FlightAnimation } from "@/components/animations/FlightAnimation";
 import { TrashDeleteAnimation } from "@/components/animations/TrashDeleteAnimation";
 import { CanvasParticles } from "@/components/ui/CanvasParticles";
+import { TruncatedTitle } from "@/components/ui/TruncatedTitle";
+import {
+  NEUTRAL_COVER_PLACEHOLDER,
+  extractEmbeddedCover,
+  fetchCoverArtFromApi,
+} from "@/lib/coverArt";
 // import { SmoothInput } from "@/components/ui/SmoothInput";
 import { AnimatedInput } from "@/components/ui/AnimatedInput";
 import { StoryCardModal } from "@/components/ui/StoryCardModal";
@@ -479,17 +485,7 @@ export default function Home() {
           onSuccess: function(tag: any) {
             const tags = tag.tags;
             const url = URL.createObjectURL(file);
-            let albumArtUrl = "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?q=80&w=500&auto=format&fit=crop";
-            
-            if (tags.picture) {
-              const data = tags.picture.data;
-              const format = tags.picture.format;
-              let base64String = "";
-              for (let i = 0; i < data.length; i++) {
-                base64String += String.fromCharCode(data[i]);
-              }
-              albumArtUrl = `data:${format};base64,${window.btoa(base64String)}`;
-            }
+            const albumArtUrl = extractEmbeddedCover(tags.picture) || NEUTRAL_COVER_PLACEHOLDER;
 
             // Fallback for metadata if ID3 fields are empty
             const pathParts = file.webkitRelativePath ? file.webkitRelativePath.split('/') : [];
@@ -508,8 +504,8 @@ export default function Home() {
               lyrics: []
             });
           },
-          onError: function(error: any) {
-            // fallback to path approach
+          onError: function() {
+            // fallback to path approach with neutral placeholder
             const pathParts = file.webkitRelativePath ? file.webkitRelativePath.split('/') : [];
             const parentFolder = pathParts.length > 1 ? pathParts[pathParts.length - 2] : "Local Folder";
             const artistFolder = pathParts.length > 2 ? pathParts[pathParts.length - 3] : "Local Device";
@@ -518,7 +514,7 @@ export default function Home() {
               title: file.name.replace(/\.[^/.]+$/, ""),
               artist: artistFolder,
               album: parentFolder,
-              albumArt: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?q=80&w=500&auto=format&fit=crop",
+              albumArt: NEUTRAL_COVER_PLACEHOLDER,
               audioUrl: URL.createObjectURL(file),
               genre: "Unknown",
               tempo: 120,
@@ -532,6 +528,31 @@ export default function Home() {
     setLocalSongs(newLocalSongs);
     // Auto-play removed per user request
     if (fileInputRef.current) fileInputRef.current.value = '';
+
+    // Resolve real cover art in the background for tracks without embedded artwork
+    const missingCoverSongs = newLocalSongs.filter(
+      (song) => song.albumArt === NEUTRAL_COVER_PLACEHOLDER
+    );
+    if (missingCoverSongs.length > 0) {
+      const CONCURRENCY = 4;
+      for (let i = 0; i < missingCoverSongs.length; i += CONCURRENCY) {
+        const batch = missingCoverSongs.slice(i, i + CONCURRENCY);
+        await Promise.all(
+          batch.map(async (song) => {
+            const resolvedUrl = await fetchCoverArtFromApi({
+              title: song.title,
+              artist: song.artist,
+              album: song.album,
+            });
+            if (resolvedUrl) {
+              setLocalSongs((prev) =>
+                prev.map((s) => (s.id === song.id ? { ...s, albumArt: resolvedUrl } : s))
+              );
+            }
+          })
+        );
+      }
+    }
   };
 
   /*
@@ -1846,7 +1867,7 @@ export default function Home() {
                           <img alt={song.title} className="w-full h-full object-cover" src={song.albumArt}/>
                         </div>
                         <div className="flex-1 overflow-hidden">
-                          <h3 className="font-semibold text-white/90 truncate text-sm">{song.title}</h3>
+                          <TruncatedTitle text={song.title} className="font-semibold text-white/90 text-sm" />
                           <p 
                             onClick={(e) => { e.stopPropagation(); setViewingArtist(song.artist, song.artistId); }} 
                             className="text-[10px] text-slate-500 font-bold hover:text-accent hover:underline cursor-pointer uppercase tracking-wider truncate"
@@ -2801,8 +2822,10 @@ export default function Home() {
         </button>
       </nav>
 
-      <BottomPlayer />
-      <ExpandedPlayer />
+      <LayoutGroup id="player-shell">
+        <BottomPlayer />
+        <ExpandedPlayer />
+      </LayoutGroup>
       <StoryCardModal />
       <input 
         type="file" 

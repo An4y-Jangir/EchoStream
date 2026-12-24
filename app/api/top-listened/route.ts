@@ -40,7 +40,7 @@ export async function GET(request: Request) {
     const results = await ytmusic.searchSongs(query);
 
     const mappedSongs: Song[] = results.slice(0, 24).map((item) => {
-      let albumArt = item.thumbnails?.[item.thumbnails.length - 1]?.url || item.thumbnails?.[0]?.url || "https://images.unsplash.com/photo-1470225620780-dba8ba36b745";
+      let albumArt = item.thumbnails?.[item.thumbnails.length - 1]?.url || item.thumbnails?.[0]?.url || "/neutral-cover.svg";
       if (albumArt.includes("=w") && albumArt.includes("-h")) {
         albumArt = albumArt.replace(/=w\d+-h\d+.*$/, "=w600-h600-l90-rj");
       }

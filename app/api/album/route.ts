@@ -28,7 +28,7 @@ export async function GET(request: Request) {
     // Map YTMusic album songs to our application's `Song` interface
     const mappedSongs = results.songs.map((item) => {
       // Use fallback thumbnails from the album if the track has none
-      const thumbnail = item.thumbnails?.[1]?.url || item.thumbnails?.[0]?.url || results.thumbnails?.[1]?.url || results.thumbnails?.[0]?.url || "https://images.unsplash.com/photo-1470225620780-dba8ba36b745";
+      const thumbnail = item.thumbnails?.[1]?.url || item.thumbnails?.[0]?.url || results.thumbnails?.[1]?.url || results.thumbnails?.[0]?.url || "/neutral-cover.svg";
       
       return {
         id: `youtube-${item.videoId}`,

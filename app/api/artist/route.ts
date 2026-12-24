@@ -56,7 +56,7 @@ export async function GET(request: Request) {
       artistId: item.artist?.artistId || id || undefined,
       album: item.album?.name || 'Unknown Album',
       albumId: item.album?.albumId || undefined,
-      albumArt: item.thumbnails?.[1]?.url || item.thumbnails?.[0]?.url || artistData.thumbnails?.[1]?.url || artistData.thumbnails?.[0]?.url || "https://images.unsplash.com/photo-1470225620780-dba8ba36b745",
+      albumArt: item.thumbnails?.[1]?.url || item.thumbnails?.[0]?.url || artistData.thumbnails?.[1]?.url || artistData.thumbnails?.[0]?.url || "/neutral-cover.svg",
       audioUrl: `youtube:${item.videoId}`,
       lyrics: [],
       genre: "Internet",
@@ -68,7 +68,7 @@ export async function GET(request: Request) {
     const mappedAlbums = (artistData.topAlbums || []).map((album) => ({
       id: album.albumId,
       name: album.name,
-      coverArt: album.thumbnails?.[1]?.url || album.thumbnails?.[0]?.url || "https://images.unsplash.com/photo-1470225620780-dba8ba36b745",
+      coverArt: album.thumbnails?.[1]?.url || album.thumbnails?.[0]?.url || "/neutral-cover.svg",
       year: album.year,
       playlistId: album.playlistId
     }));
@@ -77,14 +77,14 @@ export async function GET(request: Request) {
     const mappedSimilar = (artistData.similarArtists || []).map((art) => ({
       id: art.artistId,
       name: art.name,
-      thumbnail: art.thumbnails?.[1]?.url || art.thumbnails?.[0]?.url || "https://images.unsplash.com/photo-1470225620780-dba8ba36b745"
+      thumbnail: art.thumbnails?.[1]?.url || art.thumbnails?.[0]?.url || "/neutral-cover.svg"
     }));
 
     return NextResponse.json({
       results: {
         id,
         name: artistData.name,
-        thumbnail: artistData.thumbnails?.[2]?.url || artistData.thumbnails?.[1]?.url || artistData.thumbnails?.[0]?.url || "https://images.unsplash.com/photo-1470225620780-dba8ba36b745",
+        thumbnail: artistData.thumbnails?.[2]?.url || artistData.thumbnails?.[1]?.url || artistData.thumbnails?.[0]?.url || "/neutral-cover.svg",
         topSongs: mappedSongs,
         topAlbums: mappedAlbums,
         similarArtists: mappedSimilar

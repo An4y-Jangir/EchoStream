@@ -6,6 +6,7 @@ import { motion, AnimatePresence, Reorder } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { VolumeSlider } from "./VolumeSlider";
 import { GlowProgressBar } from "./GlowProgressBar";
+import { PlayPauseButton } from "./PlayPauseButton";
 import { TearAnimation } from "./QueueItem";
 import { Song } from "@/types/music";
 import { MOCK_SONGS } from "@/lib/mockData";
@@ -128,6 +129,16 @@ export function BottomPlayer() {
     // Reset direction to forward after song transition starts
     setDirection('forward');
   }, [currentSong?.id]);
+
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    setIsMobile(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
 
   const formatTime = (timeInSeconds: number) => {
     const m = Math.floor(timeInSeconds / 60);
@@ -396,12 +407,14 @@ export function BottomPlayer() {
           <footer className="hidden md:flex w-full max-w-7xl glass-panel bg-black/10 backdrop-blur-xl rounded-[2.5rem] p-3 px-8 shadow-2xl items-center justify-between pointer-events-auto transition-all">
             {/* Now Playing */}
             <div className="flex items-center gap-4 w-1/4">
-              <div
+              <motion.div
+                layoutId={!isMobile ? "player-artwork-morph" : undefined}
+                transition={{ type: "spring", stiffness: 320, damping: 30, mass: 0.85 }}
                 className="size-16 flex-shrink-0 rounded-2xl overflow-hidden shadow-2xl shadow-accent/20 cursor-pointer border border-white/5"
                 onClick={toggleExpanded}
               >
                 <img alt={currentSong.title} className="w-full h-full object-cover" src={currentSong.albumArt} />
-              </div>
+              </motion.div>
               <div className="flex flex-col justify-center relative min-w-0 flex-1 overflow-hidden h-12">
                 <AsciiReveal
                   key={`desktop-title-${currentSong.id}-${revealTrigger}`}
@@ -446,14 +459,12 @@ export function BottomPlayer() {
                 <button onClick={handlePrevious} className="text-white/80 hover:text-white hover:scale-110 transition-all">
                   <span className="material-symbols-outlined text-3xl">skip_previous</span>
                 </button>
-                <button
-                  onClick={togglePlay}
-                  className="size-12 bg-white text-black rounded-full flex items-center justify-center hover:scale-105 active:scale-95 transition-all shadow-xl"
-                >
-                  <span className="material-symbols-outlined fill-[1] text-3xl">
-                    {isPlaying ? 'pause' : 'play_arrow'}
-                  </span>
-                </button>
+                <PlayPauseButton
+                  isPlaying={isPlaying}
+                  onToggle={togglePlay}
+                  className="size-12 hover:scale-105 active:scale-95 transition-transform"
+                  iconClassName="text-3xl"
+                />
                 <button onClick={handleNext} className="text-white/80 hover:text-white hover:scale-110 transition-all">
                   <span className="material-symbols-outlined text-3xl">skip_next</span>
                 </button>
@@ -529,7 +540,13 @@ export function BottomPlayer() {
             </div>
 
             <div className="flex items-center gap-3 min-w-0 flex-1 py-1 cursor-pointer" onClick={toggleExpanded}>
-              <img alt={currentSong.title} className="size-10 rounded-lg object-cover flex-shrink-0 border border-white/5" src={currentSong.albumArt} />
+              <motion.div
+                layoutId={isMobile ? "player-artwork-morph" : undefined}
+                transition={{ type: "spring", stiffness: 320, damping: 30, mass: 0.85 }}
+                className="size-10 rounded-lg overflow-hidden flex-shrink-0 border border-white/5"
+              >
+                <img alt={currentSong.title} className="w-full h-full object-cover" src={currentSong.albumArt} />
+              </motion.div>
               <AsciiReveal
                 key={`mobile-title-${currentSong.id}-${revealTrigger}`}
                 preset="decode"
@@ -549,14 +566,12 @@ export function BottomPlayer() {
               >
                 <span className={cn("material-symbols-outlined text-lg", likedSongs.some(s => s.id === currentSong.id) ? "fill-[1]" : "")}>favorite</span>
               </button>
-              <button
-                onClick={(e) => { e.stopPropagation(); togglePlay(); }}
-                className="size-8 bg-white text-black rounded-full flex items-center justify-center shadow-lg transform active:scale-90 transition-transform"
-              >
-                <span className="material-symbols-outlined fill-[1] text-lg">
-                  {isPlaying ? 'pause' : 'play_arrow'}
-                </span>
-              </button>
+              <PlayPauseButton
+                isPlaying={isPlaying}
+                onToggle={(e) => { e.stopPropagation(); togglePlay(); }}
+                className="size-8 active:scale-90 transition-transform"
+                iconClassName="text-lg"
+              />
               <button 
                 onClick={(e) => { e.stopPropagation(); handleNext(); }} 
                 className="text-slate-300 hover:text-white flex items-center justify-center p-1"

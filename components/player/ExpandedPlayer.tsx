@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { VolumeSlider } from "./VolumeSlider";
 import { GlowProgressBar } from "./GlowProgressBar";
+import { PlayPauseButton } from "./PlayPauseButton";
 import { TearAnimation } from "./QueueItem";
 import { Song } from "@/types/music";
 import { MOCK_SONGS } from "@/lib/mockData";
@@ -167,10 +168,10 @@ export function ExpandedPlayer() {
     <AnimatePresence>
       {isExpanded && (
         <motion.div
-          initial={{ y: "100%" }}
-          animate={{ y: 0 }}
-          exit={{ y: "100%" }}
-          transition={{ type: "spring", stiffness: 300, damping: 30 }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.28, ease: "easeOut" }}
           className="fixed inset-0 z-50 flex flex-col overflow-y-auto origin-bottom text-white no-scrollbar"
         >
           {/* Apple Music Liquid Ambient Background (Hardware Accelerated) */}
@@ -286,12 +287,11 @@ export function ExpandedPlayer() {
                   </div>
                 </div>
 
-                {/* Album Cover Sleeve with Specular Glass Rim */}
+                {/* Album Cover Sleeve with Specular Glass Rim (Shared-Element Morph Target) */}
                 <motion.div
+                  layoutId="player-artwork-morph"
                   className="relative z-10 w-full h-full rounded-[1.5rem] lg:rounded-[2rem] overflow-hidden ring-1 ring-white/15"
-                  initial={{ scale: 0.9, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  transition={{ delay: 0.2 }}
+                  transition={{ type: "spring", stiffness: 320, damping: 30, mass: 0.85 }}
                   style={{
                     boxShadow: "0 30px 60px -15px rgba(0, 0, 0, 0.78)",
                   }}
@@ -614,12 +614,12 @@ export function ExpandedPlayer() {
                     <button onClick={playPrevious} className="text-white hover:scale-110 transition-transform">
                       <span className="material-symbols-outlined text-3xl">skip_previous</span>
                     </button>
-                    <button 
-                      onClick={togglePlay}
-                      className="size-12 bg-white text-black rounded-full flex items-center justify-center hover:scale-105 active:scale-95 transition-all shadow-xl"
-                    >
-                      <span className="material-symbols-outlined fill-[1] text-3xl">{isPlaying ? 'pause' : 'play_arrow'}</span>
-                    </button>
+                    <PlayPauseButton
+                      isPlaying={isPlaying}
+                      onToggle={togglePlay}
+                      className="size-12 hover:scale-105 active:scale-95 transition-transform"
+                      iconClassName="text-3xl"
+                    />
                     <button onClick={playNext} className="text-white hover:scale-110 transition-transform">
                       <span className="material-symbols-outlined text-3xl">skip_next</span>
                     </button>
@@ -702,12 +702,12 @@ export function ExpandedPlayer() {
                   <button onClick={playPrevious} className="text-white">
                     <span className="material-symbols-outlined text-2xl">skip_previous</span>
                   </button>
-                  <button 
-                    onClick={togglePlay}
-                    className="size-11 md:size-12 bg-white text-black rounded-full flex items-center justify-center shadow-xl transform active:scale-95 transition-all"
-                  >
-                    <span className="material-symbols-outlined fill-[1] text-2xl">{isPlaying ? 'pause' : 'play_arrow'}</span>
-                  </button>
+                  <PlayPauseButton
+                    isPlaying={isPlaying}
+                    onToggle={togglePlay}
+                    className="size-11 md:size-12 active:scale-95 transition-transform"
+                    iconClassName="text-2xl"
+                  />
                   <button onClick={playNext} className="text-white">
                     <span className="material-symbols-outlined text-2xl">skip_next</span>
                   </button>

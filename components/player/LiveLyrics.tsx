@@ -64,7 +64,7 @@ export function LiveLyrics({
   }, [currentTime]);
 
   useEffect(() => {
-    if (!isPlaying) return;
+    if (!isPlaying || lyricsStyle !== "classic") return;
 
     let frameId: number;
     const update = () => {
@@ -78,7 +78,7 @@ export function LiveLyrics({
 
     frameId = requestAnimationFrame(update);
     return () => cancelAnimationFrame(frameId);
-  }, [isPlaying]);
+  }, [isPlaying, lyricsStyle]);
 
   // Find active line using smoothTime for instantaneous scrolling
   const activeIndex = lyrics.findIndex((line, index) => {

@@ -669,11 +669,14 @@ export default function Home() {
   return (
     <div className="flex h-screen overflow-hidden relative">
         {/* Apple Music Dynamic Liquid Ambient Canvas (Hardware Accelerated) */}
-        <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden transition-all duration-1000 ease-in-out bg-[#050507]">
+        <div
+          className="absolute inset-0 z-0 pointer-events-none overflow-hidden transition-all duration-1000 ease-in-out bg-[#050507]"
+          style={{ contain: "strict" }}
+        >
           {/* Vibrant warm base blur of artwork if playing */}
           {currentSong && isDynamicTheme && (
             <div 
-              className="absolute inset-0 bg-cover bg-center transition-all duration-1000 opacity-45 scale-110 blur-[50px] saturate-200 mix-blend-screen transform-gpu"
+              className="absolute inset-0 bg-cover bg-center transition-all duration-1000 opacity-45 scale-110 blur-2xl saturate-150 md:mix-blend-screen transform-gpu"
               style={{ backgroundImage: `url(${currentSong.albumArt})` }}
             />
           )}

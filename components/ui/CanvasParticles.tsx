@@ -118,11 +118,19 @@ export function CanvasParticles() {
 
     lastTimeRef.current = performance.now() / 1000;
 
+    let lastDrawTime = performance.now();
     const render = () => {
       if (document.hidden) {
         animationFrameId.current = requestAnimationFrame(render);
         return;
       }
+
+      const nowMs = performance.now();
+      if (nowMs - lastDrawTime < 16) {
+        animationFrameId.current = requestAnimationFrame(render);
+        return;
+      }
+      lastDrawTime = nowMs;
 
       const dpr = getEffectiveDpr();
       const w = canvas.width / dpr;
@@ -135,8 +143,8 @@ export function CanvasParticles() {
       const bps = tempo / 60; // Beats per second
 
       // Calculate elapsed time and beat sync
-      const now = performance.now() / 1000;
-      const delta = now - lastTimeRef.current;
+      const now = nowMs / 1000;
+      const delta = Math.min(0.1, now - lastTimeRef.current);
       lastTimeRef.current = now;
 
       if (playing) {

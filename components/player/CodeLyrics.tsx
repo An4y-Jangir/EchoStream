@@ -47,6 +47,7 @@ export function CodeLyrics({
   const cursorRef = useRef<HTMLSpanElement>(null);
   const camRef = useRef({ x: 0, y: 0, initialized: false });
   const prevLineRef = useRef(-1);
+  const cameraStateRef = useRef({ activeLineIndex: -1, codeLines: [] as CodeLine[], now: currentTime });
 
   useEffect(() => {
     const jumpDelta = Math.abs(currentTime - clockRef.current.base);
@@ -119,21 +120,40 @@ export function CodeLyrics({
     };
   };
 
+  // Keep latest values accessible to the single rAF camera loop without re-subscribing
+  cameraStateRef.current.activeLineIndex = activeLineIndex;
+  cameraStateRef.current.codeLines = codeLines;
+  cameraStateRef.current.now = now;
+
   // Smooth 60fps camera tracking keeping the active typing cursor centered
   useEffect(() => {
     let rafId = 0;
     const updateCamera = () => {
       const stage = stageRef.current;
-      if (stage && activeLineIndex >= 0 && codeLines[activeLineIndex]) {
-        const activeLine = codeLines[activeLineIndex];
-        const { charCount } = getTypedState(activeLine, true);
+      const { activeLineIndex: lineIdx, codeLines: lines, now: t } = cameraStateRef.current;
+      if (stage && lineIdx >= 0 && lines[lineIdx]) {
+        const activeLine = lines[lineIdx];
+        let count = activeLine.indent;
+        for (const token of activeLine.tokens) {
+          if (t >= token.endTime) {
+            count += token.text.length;
+          } else if (t >= token.startTime) {
+            const span = Math.max(0.04, token.endTime - token.startTime);
+            const frac = Math.max(0, Math.min(1, (t - token.startTime) / span));
+            count += Math.ceil(frac * token.text.length);
+            break;
+          } else {
+            break;
+          }
+        }
+        const charCount = Math.min(activeLine.rawText.length, Math.max(activeLine.indent, count));
 
         // Estimate target offset so cursor sits near center-left of viewport
-        const targetY = -(activeLineIndex * LINE_HEIGHT_PX);
+        const targetY = -(lineIdx * LINE_HEIGHT_PX);
         const cursorPixelX = charCount * CHAR_WIDTH_ESTIMATE;
         const targetX = -Math.max(0, cursorPixelX - 180);
 
-        if (!camRef.current.initialized || Math.abs(activeLineIndex - prevLineRef.current) > 2) {
+        if (!camRef.current.initialized || Math.abs(lineIdx - prevLineRef.current) > 2) {
           camRef.current.x = targetX;
           camRef.current.y = targetY;
           camRef.current.initialized = true;
@@ -141,7 +161,7 @@ export function CodeLyrics({
           camRef.current.x += (targetX - camRef.current.x) * 0.14;
           camRef.current.y += (targetY - camRef.current.y) * 0.12;
         }
-        prevLineRef.current = activeLineIndex;
+        prevLineRef.current = lineIdx;
 
         stage.style.transform = `translate3d(${camRef.current.x.toFixed(2)}px, ${camRef.current.y.toFixed(2)}px, 0)`;
       }
@@ -149,7 +169,7 @@ export function CodeLyrics({
     };
     rafId = requestAnimationFrame(updateCamera);
     return () => cancelAnimationFrame(rafId);
-  });
+  }, []);
 
   const handleLineClick = (time: number) => {
     if (duration && duration > 0) {

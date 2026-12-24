@@ -319,7 +319,9 @@ export function ConstellationLyrics({
   useEffect(() => {
     clockRef.current = { base: currentTime, at: performance.now() };
     setNow(currentTime);
+  }, [currentTime]);
 
+  useEffect(() => {
     if (!isPlaying) return;
 
     let frameId = 0;
@@ -332,7 +334,7 @@ export function ConstellationLyrics({
 
     frameId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frameId);
-  }, [currentTime, isPlaying]);
+  }, [isPlaying]);
 
   const { group: gIdx, word: activeWordIndex } = useMemo(
     () => locate(constellationGroups, now),

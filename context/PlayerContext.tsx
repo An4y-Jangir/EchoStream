@@ -368,15 +368,18 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     if (isPlaying && isYoutubeModeRef.current && ytPlayer) {
       interval = setInterval(async () => {
         try {
+          const t0 = performance.now();
           const cTime = await ytPlayer.getCurrentTime();
           const dur = await ytPlayer.getDuration();
+          const rttSec = Math.min(0.25, (performance.now() - t0) / 1000);
           if (dur > 0) {
-            setCurrentTime(cTime);
+            const syncedTime = cTime + rttSec * 0.5;
+            setCurrentTime(syncedTime);
             setDuration(dur);
-            setProgress(cTime / dur);
+            setProgress(syncedTime / dur);
           }
         } catch (e) { }
-      }, 500);
+      }, 200);
     }
     return () => clearInterval(interval);
   }, [isPlaying, ytPlayer]);

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { LyricLine } from "@/types/music";
 import { motion } from "framer-motion";
-import { usePlayer } from "@/context/PlayerContext";
+import { usePlayer, usePlaybackTime } from "@/context/PlayerContext";
 import { cn } from "@/lib/utils";
 import { ConstellationLyrics } from "./ConstellationLyrics";
 import { CodeLyrics } from "./CodeLyrics";
@@ -22,7 +22,8 @@ export function LiveLyrics({
   onToggleZen,
 }: LiveLyricsProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const { seek, duration, lyricsMode, isPlaying } = usePlayer();
+  const { duration } = usePlaybackTime();
+  const { seek, lyricsMode, isPlaying } = usePlayer();
   const [lyricsSize, setLyricsSize] = useState("large");
   const [lyricsStyle, setLyricsStyle] = useState<"classic" | "constellation" | "code">("classic");
 

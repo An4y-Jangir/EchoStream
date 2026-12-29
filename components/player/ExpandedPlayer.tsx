@@ -1,6 +1,6 @@
 "use client";
 
-import { usePlayer } from "@/context/PlayerContext";
+import { usePlayer, usePlaybackTime } from "@/context/PlayerContext";
 import { motion, AnimatePresence, Reorder } from "framer-motion";
 import { LiveLyrics } from "./LiveLyrics";
 import { useEffect, useState } from "react";
@@ -8,6 +8,12 @@ import { cn } from "@/lib/utils";
 import { VolumeSlider } from "./VolumeSlider";
 import { GlowProgressBar } from "./GlowProgressBar";
 import { PlayPauseButton } from "./PlayPauseButton";
+import { ArtistEasterEggLayer } from "./ArtistEasterEggLayer";
+import {
+  matchArtistEasterEgg,
+  recordEasterEggDiscovery,
+  TOTAL_EASTER_EGGS,
+} from "@/lib/artistEasterEggs";
 import { TearAnimation } from "./QueueItem";
 import { Song } from "@/types/music";
 import { MOCK_SONGS } from "@/lib/mockData";
@@ -15,14 +21,13 @@ import { GooeyTooltip } from "@/components/ui/GooeyTooltip";
 import { AsciiReveal } from "ascii-reveal";
 
 export function ExpandedPlayer() {
+  const { progress, currentTime, duration } = usePlaybackTime();
   const { 
     currentSong, 
     isPlaying, 
     togglePlay, 
-    progress, 
     toggleExpanded, 
     isExpanded, 
-    currentTime, 
     seek,
     volume,
     setVolume,
@@ -30,7 +35,6 @@ export function ExpandedPlayer() {
     toggleShuffle,
     isRepeat,
     toggleRepeat,
-    duration,
     playNext,
     playPrevious,
     likedSongs,
@@ -73,6 +77,25 @@ export function ExpandedPlayer() {
   const [tears, setTears] = useState<Array<{ id: string; rect: DOMRect; song: Song }>>([]);
   const [isZenMode, setIsZenMode] = useState(false);
   const [isBottomHovered, setIsBottomHovered] = useState(false);
+  const [discoveredCount, setDiscoveredCount] = useState(1);
+  const [isMobile, setIsMobile] = useState(false);
+  const [coverTilt, setCoverTilt] = useState({ rx: 0, ry: 0 });
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 1023px)");
+    setIsMobile(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  const activeEasterEgg = currentSong ? matchArtistEasterEgg(currentSong.artist) : null;
+
+  useEffect(() => {
+    if (activeEasterEgg) {
+      setDiscoveredCount(recordEasterEggDiscovery(activeEasterEgg.id));
+    }
+  }, [activeEasterEgg]);
 
   // Auto-hide bottom player in Zen mode; reveal when mouse enters the bottom portion of screen
   useEffect(() => {
@@ -204,6 +227,9 @@ export function ExpandedPlayer() {
             <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/60" />
           </div>
 
+          {/* Secret Artist Easter Egg Layer */}
+          <ArtistEasterEggLayer egg={activeEasterEgg} isPlaying={isPlaying} />
+
           {/* Header */}
           <div className="relative z-10 flex items-center justify-between px-6 md:px-10 pt-8 pb-4">
             <div className="flex items-center gap-4">
@@ -219,6 +245,32 @@ export function ExpandedPlayer() {
               </div>
             </div>
             
+            {activeEasterEgg && (
+              <motion.div
+                initial={{ opacity: 0, y: -8, scale: 0.94 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                className="hidden sm:flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/50 border backdrop-blur-md shadow-lg"
+                style={{
+                  borderColor: `${activeEasterEgg.accentColor}55`,
+                  boxShadow: `0 0 20px ${activeEasterEgg.accentColor}26`,
+                }}
+              >
+                <span
+                  className="size-2 rounded-full animate-pulse"
+                  style={{
+                    backgroundColor: activeEasterEgg.accentColor,
+                    boxShadow: `0 0 8px ${activeEasterEgg.accentColor}`,
+                  }}
+                />
+                <span className="text-[10px] font-extrabold tracking-widest uppercase text-white/90">
+                  {activeEasterEgg.label}
+                </span>
+                <span className="text-[10px] font-bold text-white/45 border-l border-white/15 pl-2">
+                  {discoveredCount}/{TOTAL_EASTER_EGGS} Found
+                </span>
+              </motion.div>
+            )}
+
             <div className="flex items-center gap-3">
               <button onClick={handleShare} className="w-10 h-10 rounded-full bg-black/20 hover:bg-black/40 flex items-center justify-center transition-colors shadow-lg backdrop-blur-md">
                 <span className="material-symbols-outlined text-sm">share</span>
@@ -287,18 +339,43 @@ export function ExpandedPlayer() {
                   </div>
                 </div>
 
-                {/* Album Cover Sleeve with Specular Glass Rim (Shared-Element Morph Target) */}
+                {/* Album Cover Sleeve with 3D Interactive Tilt & Specular Glass Rim */}
                 <motion.div
-                  layoutId="player-artwork-morph"
-                  className="relative z-10 w-full h-full rounded-[1.5rem] lg:rounded-[2rem] overflow-hidden ring-1 ring-white/15"
+                  layoutId={!isMobile || !isLyricsVisible ? "player-artwork-morph" : undefined}
+                  onClick={togglePlay}
+                  onMouseMove={(e) => {
+                    if (isMobile) return;
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    const px = (e.clientX - rect.left) / rect.width - 0.5;
+                    const py = (e.clientY - rect.top) / rect.height - 0.5;
+                    setCoverTilt({ rx: -py * 10, ry: px * 10 });
+                  }}
+                  onMouseLeave={() => setCoverTilt({ rx: 0, ry: 0 })}
+                  animate={{
+                    rotateX: coverTilt.rx,
+                    rotateY: coverTilt.ry,
+                  }}
+                  whileTap={{ scale: 0.96 }}
+                  className="relative z-10 w-full h-full rounded-[1.5rem] lg:rounded-[2rem] overflow-hidden ring-1 ring-white/15 cursor-pointer"
                   transition={{ type: "spring", stiffness: 320, damping: 30, mass: 0.85 }}
                   style={{
+                    transformPerspective: 900,
                     boxShadow: "0 30px 60px -15px rgba(0, 0, 0, 0.78)",
                   }}
                 >
                   <img
-                    src={currentSong.albumArt}
+                    src={currentSong.albumArt || "/neutral-cover.svg"}
                     alt={currentSong.title}
+                    referrerPolicy="no-referrer"
+                    onError={(e) => {
+                      const img = e.currentTarget;
+                      if (!img.dataset.proxied && currentSong.albumArt?.startsWith("http")) {
+                        img.dataset.proxied = "1";
+                        img.src = `/api/proxy-image?url=${encodeURIComponent(currentSong.albumArt)}`;
+                      } else if (!img.src.endsWith("/neutral-cover.svg")) {
+                        img.src = "/neutral-cover.svg";
+                      }
+                    }}
                     className="w-full h-full object-cover"
                   />
                   {/* Subtle glass sleeve sheen */}

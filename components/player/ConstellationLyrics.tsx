@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { LyricLine } from "@/types/music";
 import { motion, AnimatePresence } from "framer-motion";
-import { usePlayer } from "@/context/PlayerContext";
+import { usePlayer, usePlaybackTime } from "@/context/PlayerContext";
 import { cn } from "@/lib/utils";
 
 interface ConstellationLyricsProps {
@@ -299,7 +299,8 @@ export function ConstellationLyrics({
   isZenMode = false,
   onToggleZen,
 }: ConstellationLyricsProps) {
-  const { seek, duration, isPlaying } = usePlayer();
+  const { duration } = usePlaybackTime();
+  const { seek, isPlaying } = usePlayer();
   const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {

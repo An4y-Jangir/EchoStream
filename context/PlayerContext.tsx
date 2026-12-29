@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, useRef, useEffect, useCallback } from "react";
+import React, { createContext, useContext, useState, useRef, useEffect, useCallback, useMemo } from "react";
 import { Song, Playlist } from "@/types/music";
 import { parseLrc, parseWordLyrics } from "@/lib/lrcParser";
 import YouTube from 'react-youtube';
@@ -17,12 +17,21 @@ export interface PlaybackSource {
   originalArray: Song[];
 }
 
-interface PlayerContextType {
-  currentSong: Song | null;
-  isPlaying: boolean;
+interface PlaybackTimeContextType {
   progress: number;
   currentTime: number;
   duration: number;
+}
+
+const PlaybackTimeContext = createContext<PlaybackTimeContextType>({
+  progress: 0,
+  currentTime: 0,
+  duration: 0,
+});
+
+interface PlayerContextType {
+  currentSong: Song | null;
+  isPlaying: boolean;
   isExpanded: boolean;
   togglePlay: () => void;
   seek: (progress: number) => void;
@@ -1274,75 +1283,117 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     };
   }, [playNext, playPrevious, ytPlayer]);
 
+  const playbackTimeValue = useMemo(
+    () => ({ progress, currentTime, duration }),
+    [progress, currentTime, duration]
+  );
+
+  const playerContextValue = useMemo(
+    () => ({
+      currentSong,
+      isPlaying,
+      isExpanded,
+      playSong,
+      togglePlay,
+      seek,
+      toggleExpanded,
+      volume,
+      setVolume,
+      isShuffle,
+      toggleShuffle,
+      isRepeat,
+      toggleRepeat,
+      userQueue,
+      contextQueue,
+      history,
+      playbackSource,
+      addToQueue,
+      reorderUserQueue,
+      removeFromUserQueue,
+      playNext,
+      playPrevious,
+      likedSongs,
+      toggleLike,
+      playlists,
+      createPlaylist,
+      deletePlaylist,
+      updatePlaylist,
+      addSongToPlaylist,
+      removeSongFromPlaylist,
+      lyricsMode,
+      isLyricsVisible,
+      toggleLyrics,
+      isQueueVisible,
+      toggleQueue,
+      isQueueLanding,
+      triggerQueueLanding,
+      isAlbumVisible,
+      toggleAlbum,
+      viewingAlbumName,
+      viewingAlbumId,
+      setViewingAlbumName,
+      localSongs,
+      setLocalSongs,
+      searchResults,
+      setSearchResults,
+      crossfadeDuration,
+      setCrossfadeDuration,
+      viewedAlbumSongs,
+      viewedAlbumLoading,
+      currentAlbumSongs,
+      currentAlbumLoading,
+      viewingArtistName,
+      viewingArtistId,
+      viewedArtistDetails,
+      viewedArtistLoading,
+      setViewingArtist,
+      isStoryModalOpen,
+      storySong,
+      openStoryModal,
+      closeStoryModal,
+    }),
+    // Only re-create when non-time player state changes; currentTime/progress live in PlaybackTimeContext
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [
+      currentSong,
+      isPlaying,
+      isExpanded,
+      volume,
+      isShuffle,
+      isRepeat,
+      userQueue,
+      contextQueue,
+      history,
+      playbackSource,
+      likedSongs,
+      playlists,
+      lyricsMode,
+      isLyricsVisible,
+      isQueueVisible,
+      isQueueLanding,
+      isAlbumVisible,
+      viewingAlbumName,
+      viewingAlbumId,
+      localSongs,
+      searchResults,
+      crossfadeDuration,
+      viewedAlbumSongs,
+      viewedAlbumLoading,
+      currentAlbumSongs,
+      currentAlbumLoading,
+      viewingArtistName,
+      viewingArtistId,
+      viewedArtistDetails,
+      viewedArtistLoading,
+      isStoryModalOpen,
+      storySong,
+      ytPlayer,
+    ]
+  );
+
   return (
-    <PlayerContext.Provider
-      value={{
-        currentSong,
-        isPlaying,
-        progress,
-        currentTime,
-        duration,
-        isExpanded,
-        playSong,
-        togglePlay,
-        seek,
-        toggleExpanded,
-        volume,
-        setVolume,
-        isShuffle,
-        toggleShuffle,
-        isRepeat,
-        toggleRepeat,
-        userQueue,
-        contextQueue,
-        history,
-        playbackSource,
-        addToQueue,
-        reorderUserQueue,
-        removeFromUserQueue,
-        playNext,
-        playPrevious,
-        likedSongs,
-        toggleLike,
-        playlists,
-        createPlaylist,
-        deletePlaylist,
-        updatePlaylist,
-        addSongToPlaylist,
-        removeSongFromPlaylist,
-        lyricsMode,
-        isLyricsVisible,
-        toggleLyrics,
-        isQueueVisible,
-        toggleQueue,
-        isQueueLanding,
-        triggerQueueLanding,
-        isAlbumVisible,
-        toggleAlbum,
-        viewingAlbumName,
-        viewingAlbumId,
-        setViewingAlbumName,
-        localSongs,
-        setLocalSongs,
-        searchResults,
-        setSearchResults,
-        crossfadeDuration,
-        setCrossfadeDuration,
-        viewedAlbumSongs,
-        viewedAlbumLoading,
-        currentAlbumSongs,
-        currentAlbumLoading,
-        viewingArtistName,
-        viewingArtistId,
-        viewedArtistDetails,
-        viewedArtistLoading,
-        setViewingArtist,
-        isStoryModalOpen,
-        storySong,
-        openStoryModal,
-        closeStoryModal,
-      }}
-    >
+    <PlayerContext.Provider value={playerContextValue}>
+      <PlaybackTimeContext.Provider value={playbackTimeValue}>
       {/* Non-hidden offscreen YouTube container: mobile browsers throttle/suspend display:none or 0x0 iframes after ~45-60s */}
       <div
         aria-hidden="true"
@@ -1380,8 +1431,13 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
         />
       </div>
       {children}
+      </PlaybackTimeContext.Provider>
     </PlayerContext.Provider>
   );
+}
+
+export function usePlaybackTime() {
+  return useContext(PlaybackTimeContext);
 }
 
 export function usePlayer() {

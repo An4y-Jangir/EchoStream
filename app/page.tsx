@@ -4,6 +4,7 @@ import { MOCK_MIXES, MOCK_SONGS } from "@/lib/mockData";
 import { usePlayer } from "@/context/PlayerContext";
 import { BottomPlayer } from "@/components/player/BottomPlayer";
 import { ExpandedPlayer } from "@/components/player/ExpandedPlayer";
+import { ArtistIntroOverlay } from "@/components/player/ArtistIntroOverlay";
 import { useRef, useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { Song, Playlist } from "@/types/music";
@@ -2829,6 +2830,7 @@ export default function Home() {
         <BottomPlayer />
         <ExpandedPlayer />
       </LayoutGroup>
+      <ArtistIntroOverlay />
       <StoryCardModal />
       <input 
         type="file" 

@@ -1,5 +1,5 @@
-const CACHE_NAME = "echostream-cache-v2";
-const STATIC_ASSETS = ["/manifest.webmanifest", "/icon.png", "/apple-touch-icon.png"];
+const CACHE_NAME = "echostream-cache-v3";
+const STATIC_ASSETS = ["/manifest.webmanifest", "/icon.png", "/apple-touch-icon.png", "/neutral-cover.svg"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -26,6 +26,11 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
+  // Never intercept cross-origin requests (e.g. yt3.googleusercontent.com album art, YouTube, CDNs)
+  if (!event.request.url.startsWith(self.location.origin)) {
+    return;
+  }
+
   // Let audio, API, and Next.js HMR/dev requests bypass service worker cache
   if (
     event.request.url.includes("/api/") ||

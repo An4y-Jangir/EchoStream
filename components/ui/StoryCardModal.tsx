@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { usePlayer } from "@/context/PlayerContext";
+import { usePlayer, usePlaybackTime } from "@/context/PlayerContext";
 import { Song } from "@/types/music";
 import { cn } from "@/lib/utils";
 
@@ -22,7 +22,8 @@ const VIBE_BADGES = [
 ];
 
 export function StoryCardModal({ songOverride }: StoryCardModalProps) {
-  const { isStoryModalOpen, closeStoryModal, storySong, currentSong, currentTime, duration } = usePlayer();
+  const { currentTime, duration } = usePlaybackTime();
+  const { isStoryModalOpen, closeStoryModal, storySong, currentSong } = usePlayer();
   const activeSong = songOverride || storySong || currentSong;
 
   const [selectedTheme, setSelectedTheme] = useState<CardTheme>("aurora");

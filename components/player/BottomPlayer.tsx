@@ -1,12 +1,13 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { usePlayer } from "@/context/PlayerContext";
+import { usePlayer, usePlaybackTime } from "@/context/PlayerContext";
 import { motion, AnimatePresence, Reorder } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { VolumeSlider } from "./VolumeSlider";
 import { GlowProgressBar } from "./GlowProgressBar";
 import { PlayPauseButton } from "./PlayPauseButton";
+import { matchArtistEasterEgg } from "@/lib/artistEasterEggs";
 import { TearAnimation } from "./QueueItem";
 import { Song } from "@/types/music";
 import { MOCK_SONGS } from "@/lib/mockData";
@@ -29,14 +30,13 @@ const slideVariants = {
 };
 
 export function BottomPlayer() {
+  const { progress, currentTime, duration } = usePlaybackTime();
   const {
     currentSong,
     isPlaying,
     togglePlay,
-    progress,
     toggleExpanded,
     isExpanded,
-    currentTime,
     seek,
     volume,
     setVolume,
@@ -44,7 +44,6 @@ export function BottomPlayer() {
     toggleShuffle,
     isRepeat,
     toggleRepeat,
-    duration,
     playNext,
     playPrevious,
     likedSongs,
@@ -437,6 +436,15 @@ export function BottomPlayer() {
                   >
                     {currentSong.artist}
                   </a>
+                  {matchArtistEasterEgg(currentSong.artist) && (
+                    <span
+                      onClick={toggleExpanded}
+                      className="text-[9px] font-bold uppercase tracking-wider cursor-pointer mt-0.5 inline-flex items-center gap-1 animate-pulse"
+                      style={{ color: matchArtistEasterEgg(currentSong.artist)!.accentColor }}
+                    >
+                      <span>✦ Secret Visual Mode</span>
+                    </span>
+                  )}
                 </AsciiReveal>
               </div>
               <button

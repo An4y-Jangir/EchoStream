@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { LyricLine } from "@/types/music";
 import { motion } from "framer-motion";
-import { usePlayer } from "@/context/PlayerContext";
+import { usePlayer, usePlaybackTime } from "@/context/PlayerContext";
 import { cn } from "@/lib/utils";
 import { CodeLine, formatLyricsToCode } from "@/utils/lyricToCode";
 
@@ -30,7 +30,8 @@ export function CodeLyrics({
   isZenMode = false,
   onToggleZen,
 }: CodeLyricsProps) {
-  const { seek, duration, isPlaying, currentSong } = usePlayer();
+  const { duration } = usePlaybackTime();
+  const { seek, isPlaying, currentSong } = usePlayer();
   const codeLines = useMemo(() => formatLyricsToCode(lyrics), [lyrics]);
 
   const artistBadge = (currentSong?.artist || "echo")

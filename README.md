@@ -35,6 +35,7 @@
 
 ### 🎨 Design, Micro-Animations & Ambient Engine
 
+- **Mosaic Startup Entrance (`MosaicSplash`)**: Opens with an OLED mosaic tile grid featuring the animated EchoStream equalizer emblem before dissolving outward in a radial 3D-tilted wave into the live app (with `prefers-reduced-motion` support).
 - **Obsidian Monochrome Base UI & Dynamic Album Theming**: Deep `#050507` OLED monochrome surfaces, cards, and controls that keep the `EchoStream` brand wordmark as a centerpiece while `ThemeProvider` (`FastAverageColor` + `/api/proxy-image`) dynamically grades and tints the 3 floating ambient orbs to match the active track.
 - **Expanded Player Vinyl Sleeve & Shared-Element Morph**: Interactive 3D-tilting album sleeve with a peeking spinning vinyl disc, ambient radial halo, and Framer Motion `layoutId` shared-element morphing between the mini-player thumbnail and expanded player.
 - **Tactile Controls**:

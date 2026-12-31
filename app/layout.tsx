@@ -5,6 +5,7 @@ import { PlayerProvider } from "@/context/PlayerContext";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { CustomCursor } from "@/components/ui/CustomCursor";
 import { PWARegister } from "@/components/PWARegister";
+import { MosaicSplash } from "@/components/ui/MosaicSplash";
 
 export const viewport: Viewport = {
   themeColor: "#040409",
@@ -45,6 +46,7 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
       </head>
       <body className="bg-background-dark text-slate-100 font-display selection:bg-accent/30 selection:text-white">
+        <MosaicSplash />
         <PWARegister />
         <PlayerProvider>
           <ThemeProvider>

@@ -47,7 +47,7 @@ export function ArtistIntroOverlay() {
           key={`intro-${activeEgg.id}-${currentSong?.id}`}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
+          exit={{ opacity: 0, pointerEvents: "none" }}
           transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
           onClick={() => setActiveEgg(null)}
           className="fixed inset-0 z-[120] flex items-center justify-center overflow-hidden bg-black/70 backdrop-blur-md cursor-pointer select-none"

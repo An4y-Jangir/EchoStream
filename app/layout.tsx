@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 import { PlayerProvider } from "@/context/PlayerContext";
+import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { CustomCursor } from "@/components/ui/CustomCursor";
 import { PWARegister } from "@/components/PWARegister";
 
@@ -46,8 +47,10 @@ export default function RootLayout({
       <body className="bg-background-dark text-slate-100 font-display selection:bg-accent/30 selection:text-white">
         <PWARegister />
         <PlayerProvider>
-          <CustomCursor />
-          {children}
+          <ThemeProvider>
+            <CustomCursor />
+            {children}
+          </ThemeProvider>
         </PlayerProvider>
       </body>
     </html>

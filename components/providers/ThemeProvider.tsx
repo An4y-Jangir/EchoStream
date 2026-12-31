@@ -71,6 +71,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         const [r3, g3, b3] = hslToRgb((h + 160) % 360, Math.min(s * 1.1, 0.9), Math.max(l, 0.45));
 
         document.documentElement.style.setProperty("--theme-accent", `rgb(${r}, ${g}, ${b})`);
+        document.documentElement.style.setProperty("--theme-accent-rgb", `${r}, ${g}, ${b}`);
+        document.documentElement.style.setProperty("--theme-accent-2-rgb", `${r2}, ${g2}, ${b2}`);
         document.documentElement.style.setProperty("--theme-glow-1", `rgba(${r}, ${g}, ${b}, 0.75)`);
         document.documentElement.style.setProperty("--theme-glow-2", `rgba(${r2}, ${g2}, ${b2}, 0.65)`);
         document.documentElement.style.setProperty("--theme-glow-3", `rgba(${r3}, ${g3}, ${b3}, 0.55)`);
@@ -81,11 +83,13 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
       if (!currentSong?.albumArt) {
         document.documentElement.style.setProperty("--theme-accent", "rgb(228, 228, 231)");
-        document.documentElement.style.setProperty("--theme-glow-1", "rgba(255, 255, 255, 0.12)");
-        document.documentElement.style.setProperty("--theme-glow-2", "rgba(161, 161, 170, 0.08)");
-        document.documentElement.style.setProperty("--theme-glow-3", "rgba(228, 228, 231, 0.06)");
-        document.documentElement.style.setProperty("--theme-bg-glow1", "rgba(255, 255, 255, 0.08)");
-        document.documentElement.style.setProperty("--theme-bg-glow2", "rgba(161, 161, 170, 0.05)");
+        document.documentElement.style.setProperty("--theme-accent-rgb", "228, 228, 231");
+        document.documentElement.style.setProperty("--theme-accent-2-rgb", "148, 163, 184");
+        document.documentElement.style.setProperty("--theme-glow-1", "rgba(37, 99, 235, 0.48)");
+        document.documentElement.style.setProperty("--theme-glow-2", "rgba(14, 165, 233, 0.36)");
+        document.documentElement.style.setProperty("--theme-glow-3", "rgba(30, 58, 138, 0.42)");
+        document.documentElement.style.setProperty("--theme-bg-glow1", "rgba(37, 99, 235, 0.28)");
+        document.documentElement.style.setProperty("--theme-bg-glow2", "rgba(14, 165, 233, 0.22)");
         return;
       }
 
@@ -94,22 +98,31 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
         const img = new Image();
         img.crossOrigin = "Anonymous";
-        img.src = currentSong.albumArt;
+        // Proxy external HTTP(S) artwork so CORS never blocks FastAverageColor
+        img.src = currentSong.albumArt.startsWith("http")
+          ? `/api/proxy-image?url=${encodeURIComponent(currentSong.albumArt)}`
+          : currentSong.albumArt;
 
         const color = await facRef.current.getColorAsync(img);
-        const [r, g, b] = color.value;
+        const [rawR, rawG, rawB] = color.value;
+
+        // Apple Music-style color grading: rich saturation, controlled mid-dark luminance
+        // so orbs glow deeply without washing out white typography
+        const [h, rawS, rawL] = rgbToHsl(rawR, rawG, rawB);
+        const s1 = rawS < 0.12 ? 0.25 : Math.min(Math.max(rawS * 1.25, 0.58), 0.92);
+        const l1 = Math.min(Math.max(rawL, 0.34), 0.52);
+        const [r, g, b] = hslToRgb(h, s1, l1);
+        const [r2, g2, b2] = hslToRgb((h + 38) % 360, Math.min(s1 * 1.05, 0.94), Math.min(Math.max(l1 - 0.04, 0.3), 0.48));
+        const [r3, g3, b3] = hslToRgb((h + 145) % 360, Math.min(s1 * 0.95, 0.88), Math.min(Math.max(l1 - 0.06, 0.28), 0.46));
+
         const rgb = `rgb(${r}, ${g}, ${b})`;
-
-        // Derive harmonic multi-color palette for the Apple Music liquid ambient mesh
-        const [h, s, l] = rgbToHsl(r, g, b);
-        const [r2, g2, b2] = hslToRgb((h + 45) % 360, Math.min(s * 1.15, 0.95), Math.min(Math.max(l, 0.4), 0.65));
-        const [r3, g3, b3] = hslToRgb((h + 160) % 360, Math.min(s * 1.15, 0.95), Math.min(Math.max(l, 0.4), 0.65));
-
-        const glow1 = `rgba(${r}, ${g}, ${b}, 0.8)`;
-        const glow2 = `rgba(${r2}, ${g2}, ${b2}, 0.7)`;
-        const glow3 = `rgba(${r3}, ${g3}, ${b3}, 0.6)`;
+        const glow1 = `rgba(${r}, ${g}, ${b}, 0.72)`;
+        const glow2 = `rgba(${r2}, ${g2}, ${b2}, 0.62)`;
+        const glow3 = `rgba(${r3}, ${g3}, ${b3}, 0.52)`;
 
         document.documentElement.style.setProperty("--theme-accent", rgb);
+        document.documentElement.style.setProperty("--theme-accent-rgb", `${r}, ${g}, ${b}`);
+        document.documentElement.style.setProperty("--theme-accent-2-rgb", `${r2}, ${g2}, ${b2}`);
         document.documentElement.style.setProperty("--theme-glow-1", glow1);
         document.documentElement.style.setProperty("--theme-glow-2", glow2);
         document.documentElement.style.setProperty("--theme-glow-3", glow3);
@@ -117,12 +130,14 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         document.documentElement.style.setProperty("--theme-bg-glow2", glow2);
       } catch (e) {
         console.warn("Failed to extract color, falling back to default.", e);
-        document.documentElement.style.setProperty("--theme-accent", "rgb(129, 140, 248)");
-        document.documentElement.style.setProperty("--theme-glow-1", "rgba(99, 102, 241, 0.75)");
-        document.documentElement.style.setProperty("--theme-glow-2", "rgba(236, 72, 153, 0.65)");
-        document.documentElement.style.setProperty("--theme-glow-3", "rgba(59, 130, 246, 0.55)");
-        document.documentElement.style.setProperty("--theme-bg-glow1", "rgba(99, 102, 241, 0.25)");
-        document.documentElement.style.setProperty("--theme-bg-glow2", "rgba(236, 72, 153, 0.2)");
+        document.documentElement.style.setProperty("--theme-accent", "rgb(228, 228, 231)");
+        document.documentElement.style.setProperty("--theme-accent-rgb", "228, 228, 231");
+        document.documentElement.style.setProperty("--theme-accent-2-rgb", "148, 163, 184");
+        document.documentElement.style.setProperty("--theme-glow-1", "rgba(37, 99, 235, 0.48)");
+        document.documentElement.style.setProperty("--theme-glow-2", "rgba(14, 165, 233, 0.36)");
+        document.documentElement.style.setProperty("--theme-glow-3", "rgba(30, 58, 138, 0.42)");
+        document.documentElement.style.setProperty("--theme-bg-glow1", "rgba(37, 99, 235, 0.28)");
+        document.documentElement.style.setProperty("--theme-bg-glow2", "rgba(14, 165, 233, 0.22)");
       }
     };
 

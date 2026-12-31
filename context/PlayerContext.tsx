@@ -134,6 +134,8 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const historyRef = useRef<Song[]>([]);
   const isShuffleRef = useRef(isShuffle);
   const isRepeatRef = useRef(isRepeat);
+  const durationRef = useRef(duration);
+  durationRef.current = duration;
 
   // Cache for prefetched lyrics
   const prefetchedLyricsCache = useRef<Map<string, any[]>>(new Map());
@@ -1145,10 +1147,11 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => { togglePlayRef.current = togglePlay; });
 
-  const seek = (newProgress: number) => {
-    if (isYoutubeModeRef.current && ytPlayer && duration) {
-      const newTime = newProgress * duration;
-      ytPlayer.seekTo(newTime);
+  const seek = useCallback((newProgress: number) => {
+    const currentDur = durationRef.current;
+    if (isYoutubeModeRef.current && ytPlayer && currentDur) {
+      const newTime = newProgress * currentDur;
+      ytPlayer.seekTo(newTime, true);
       setCurrentTime(newTime);
       setProgress(newProgress);
     } else if (audioRef.current && audioRef.current.duration) {
@@ -1157,7 +1160,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       setCurrentTime(newTime);
       setProgress(newProgress);
     }
-  };
+  }, [ytPlayer]);
 
   // Moved higher up
 
@@ -1166,7 +1169,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
 
     const handleKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement;
-      if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA') return;
+      if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable) return;
 
       if (e.key === ' ' && !e.repeat) {
         e.preventDefault();
@@ -1177,7 +1180,8 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
         setIsExpanded(false);
       }
 
-      if (e.key.toLowerCase() === 'f') {
+      if (e.key.toLowerCase() === 'f' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
         setIsExpanded(prev => !prev);
       }
 

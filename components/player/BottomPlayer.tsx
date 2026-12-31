@@ -490,7 +490,7 @@ export function BottomPlayer() {
                 <span className="text-[10px] text-slate-500 font-bold tabular-nums w-8 text-right">
                   {formatTime(displayCurrentTime)}
                 </span>
-                <GlowProgressBar progress={progress} onSeek={seek} />
+                <GlowProgressBar progress={progress} onSeek={seek} isPlaying={isPlaying} accentColor="255, 255, 255" />
                 <span className="text-[10px] text-slate-500 font-bold tabular-nums w-8">
                   {formatTime(displayDuration)}
                 </span>
@@ -544,7 +544,7 @@ export function BottomPlayer() {
           <footer className="relative flex md:hidden w-full glass-panel bg-black/85 backdrop-blur-md rounded-2xl p-2 px-4 shadow-2xl items-center justify-between pointer-events-auto border border-white/5 overflow-hidden">
             {/* Thin progress bar line at the top */}
             <div className="absolute top-0 left-0 right-0 rounded-t-2xl overflow-hidden pointer-events-none">
-              <GlowProgressBar progress={progress} onSeek={seek} variant="mini" />
+              <GlowProgressBar progress={progress} onSeek={seek} variant="mini" isPlaying={isPlaying} accentColor="255, 255, 255" />
             </div>
 
             <div className="flex items-center gap-3 min-w-0 flex-1 py-1 cursor-pointer" onClick={toggleExpanded}>

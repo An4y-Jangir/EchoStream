@@ -191,40 +191,39 @@ export function ExpandedPlayer() {
     <AnimatePresence>
       {isExpanded && (
         <motion.div
+          key="expanded-player-root"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.28, ease: "easeOut" }}
-          className="fixed inset-0 z-50 flex flex-col overflow-y-auto origin-bottom text-white no-scrollbar"
+          exit={{ opacity: 0, pointerEvents: "none" }}
+          transition={{ duration: 0.24, ease: "easeOut" }}
+          className={cn(
+            "fixed inset-0 z-50 flex flex-col overflow-y-auto origin-bottom text-white no-scrollbar",
+            !isExpanded && "pointer-events-none"
+          )}
         >
-          {/* Apple Music Liquid Ambient Background (Hardware Accelerated) */}
+          {/* Refined Dynamic Liquid Orbs Background (Hardware Accelerated) */}
           <div className="fixed inset-0 z-0 bg-[#050507] overflow-hidden pointer-events-none">
-            {/* Vibrant base bloom of artwork */}
+            {/* Ambient Fluid Mesh Orbs (Apple Music-inspired deep rich tones) */}
             <div 
-              className="absolute inset-0 bg-cover bg-center transition-all duration-1000 opacity-40 scale-110 blur-2xl md:blur-[50px] saturate-150 md:saturate-200 md:mix-blend-screen transform-gpu"
-              style={{ backgroundImage: `url(${currentSong.albumArt})` }}
-            />
-            {/* Ambient Fluid Mesh Orbs (Analytical radial gradients, zero blur overhead) */}
-            <div 
-              className="absolute -top-[15%] -left-[10%] w-[85vw] h-[85vh] rounded-full opacity-80 animate-ambient-1 transform-gpu"
+              className="absolute -top-[10%] -left-[6%] w-[62vw] h-[62vh] rounded-full opacity-95 animate-ambient-1 transform-gpu"
               style={{ 
-                background: 'radial-gradient(circle closest-side at 40% 40%, var(--theme-glow-1, rgba(255, 255, 255, 0.09)) 0%, var(--theme-glow-1, rgba(255, 255, 255, 0.05)) 45%, var(--theme-glow-1, rgba(255, 255, 255, 0.015)) 75%, transparent 100%)',
+                background: 'radial-gradient(closest-side, var(--theme-glow-1, rgba(59, 130, 246, 0.72)) 0%, var(--theme-glow-1, rgba(59, 130, 246, 0.42)) 32%, transparent 100%)',
               }}
             />
             <div 
-              className="absolute -bottom-[15%] -right-[10%] w-[80vw] h-[80vh] rounded-full opacity-75 animate-ambient-2 transform-gpu"
+              className="absolute -bottom-[10%] -right-[6%] w-[58vw] h-[58vh] rounded-full opacity-90 animate-ambient-2 transform-gpu"
               style={{ 
-                background: 'radial-gradient(circle closest-side at 60% 60%, var(--theme-glow-2, rgba(161, 161, 170, 0.07)) 0%, var(--theme-glow-2, rgba(161, 161, 170, 0.04)) 45%, var(--theme-glow-2, rgba(161, 161, 170, 0.01)) 75%, transparent 100%)',
+                background: 'radial-gradient(closest-side, var(--theme-glow-2, rgba(14, 165, 233, 0.62)) 0%, var(--theme-glow-2, rgba(14, 165, 233, 0.35)) 32%, transparent 100%)',
               }}
             />
             <div 
-              className="absolute top-[25%] left-[20%] w-[70vw] h-[70vh] rounded-full opacity-70 animate-ambient-3 transform-gpu"
+              className="absolute top-[20%] left-[22%] w-[50vw] h-[50vh] rounded-full opacity-85 animate-ambient-3 transform-gpu"
               style={{ 
-                background: 'radial-gradient(circle closest-side at 50% 50%, var(--theme-glow-3, rgba(228, 228, 231, 0.06)) 0%, var(--theme-glow-3, rgba(228, 228, 231, 0.03)) 45%, var(--theme-glow-3, rgba(228, 228, 231, 0.01)) 75%, transparent 100%)',
+                background: 'radial-gradient(closest-side, var(--theme-glow-3, rgba(99, 102, 241, 0.55)) 0%, var(--theme-glow-3, rgba(99, 102, 241, 0.28)) 32%, transparent 100%)',
               }}
             />
-            {/* Subtle Vignette for crisp lyrics & typography */}
-            <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/60" />
+            {/* Light bottom contrast gradient */}
+            <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-black/30" />
           </div>
 
           {/* Secret Artist Easter Egg Layer */}
@@ -289,19 +288,13 @@ export function ExpandedPlayer() {
               isLyricsVisible ? (isZenMode ? "hidden" : "hidden lg:flex") : "flex"
             )}>
               <div className="relative w-[70%] sm:w-[60%] lg:w-[85%] aspect-square flex items-center justify-center">
-                {/* Ambient Theme Halo behind cover art (closest-side: zero blur cost, zero clipping) */}
-                <motion.div
+                {/* Ambient Theme Halo behind cover art (CSS pulse instead of Framer repeat:Infinity so AnimatePresence exits cleanly) */}
+                <div
                   aria-hidden="true"
-                  className="absolute -inset-12 md:-inset-16 pointer-events-none"
-                  animate={{
-                    scale: isPlaying ? [1, 1.06, 1] : 0.96,
-                    opacity: isPlaying ? [0.75, 0.95, 0.75] : 0.45,
-                  }}
-                  transition={{
-                    duration: 4.5,
-                    repeat: isPlaying ? Infinity : 0,
-                    ease: "easeInOut",
-                  }}
+                  className={cn(
+                    "absolute -inset-12 md:-inset-16 pointer-events-none transition-all duration-700",
+                    isPlaying ? "opacity-90 scale-105 animate-pulse" : "opacity-45 scale-95"
+                  )}
                   style={{
                     background:
                       "radial-gradient(closest-side, var(--theme-glow-1, rgba(255, 255, 255, 0.14)) 0%, var(--theme-glow-2, rgba(228, 228, 231, 0.06)) 46%, transparent 100%)",
@@ -648,7 +641,7 @@ export function ExpandedPlayer() {
                 {/* Progress Bar Container */}
                 <div className="flex items-center gap-4 w-full">
                   <span className="text-xs font-semibold tabular-nums text-white/50">{formatTime(displayCurrentTime)}</span>
-                  <GlowProgressBar progress={progress} onSeek={seek} />
+                  <GlowProgressBar progress={progress} onSeek={seek} isPlaying={isPlaying} accentColor="255, 255, 255" />
                   <span className="text-xs font-semibold tabular-nums text-white/50">{formatTime(displayDuration)}</span>
                 </div>
 
@@ -764,7 +757,7 @@ export function ExpandedPlayer() {
 
                 {/* Progress Bar */}
                 <div className="flex flex-col gap-1 w-full mt-1">
-                  <GlowProgressBar progress={progress} onSeek={seek} />
+                  <GlowProgressBar progress={progress} onSeek={seek} isPlaying={isPlaying} accentColor="255, 255, 255" />
                   <div className="flex justify-between text-[10px] text-white/50 font-bold tabular-nums">
                     <span>{formatTime(displayCurrentTime)}</span>
                     <span>{formatTime(displayDuration)}</span>

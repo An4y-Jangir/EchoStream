@@ -72,9 +72,9 @@ const MOOD_FILTERS = [
 const MOOD_THEMES: Record<string, { accent: string; glow1: string; glow2: string; glow3: string }> = {
   all: {
     accent: "rgb(228, 228, 231)",
-    glow1: "rgba(255, 255, 255, 0.12)",
-    glow2: "rgba(161, 161, 170, 0.08)",
-    glow3: "rgba(228, 228, 231, 0.06)",
+    glow1: "rgba(59, 130, 246, 0.68)",
+    glow2: "rgba(14, 165, 233, 0.55)",
+    glow3: "rgba(99, 102, 241, 0.48)",
   },
   synthwave: {
     accent: "rgb(244, 63, 94)",
@@ -669,51 +669,40 @@ export default function Home() {
 
   return (
     <div className="flex h-screen overflow-hidden relative">
-        {/* Apple Music Dynamic Liquid Ambient Canvas (Hardware Accelerated) */}
-        <div
-          className="absolute inset-0 z-0 pointer-events-none overflow-hidden transition-all duration-1000 ease-in-out bg-[#050507]"
-          style={{ contain: "strict" }}
-        >
-          {/* Vibrant warm base blur of artwork if playing */}
-          {currentSong && isDynamicTheme && (
-            <div 
-              className="absolute inset-0 bg-cover bg-center transition-all duration-1000 opacity-45 scale-110 blur-2xl saturate-150 md:mix-blend-screen transform-gpu"
-              style={{ backgroundImage: `url(${currentSong.albumArt})` }}
-            />
-          )}
-
-          {/* Orb 1: Top-Left Primary Floating Glow */}
+        {/* Refined Dynamic Liquid Orbs Canvas (Hardware Accelerated) */}
+        <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden transition-all duration-1000 ease-in-out bg-[#050507]">
+          {/* Orb 1: Top-Left Primary Floating Orb */}
           <div 
-            className="absolute -top-[15%] -left-[10%] w-[85vw] h-[85vh] rounded-full opacity-80 transition-all duration-1000 animate-ambient-1 transform-gpu"
+            className="absolute -top-[10%] -left-[6%] w-[62vw] h-[62vh] rounded-full opacity-95 transition-all duration-1000 animate-ambient-1 transform-gpu"
             style={{ 
               background: isDynamicTheme 
-                ? 'radial-gradient(circle closest-side at 40% 40%, var(--theme-glow-1, rgba(255, 255, 255, 0.09)) 0%, var(--theme-glow-1, rgba(255, 255, 255, 0.05)) 45%, var(--theme-glow-1, rgba(255, 255, 255, 0.015)) 75%, transparent 100%)' 
-                : `radial-gradient(circle closest-side at 40% 40%, ${staticAccent} 0%, transparent 100%)`,
+                ? 'radial-gradient(closest-side, var(--theme-glow-1, rgba(59, 130, 246, 0.72)) 0%, var(--theme-glow-1, rgba(59, 130, 246, 0.42)) 32%, transparent 100%)' 
+                : `radial-gradient(closest-side, ${staticAccent} 0%, transparent 100%)`,
             }}
           />
 
-          {/* Orb 2: Bottom-Right Secondary Color Glow */}
+          {/* Orb 2: Bottom-Right Secondary Floating Orb */}
           <div 
-            className="absolute -bottom-[15%] -right-[10%] w-[80vw] h-[80vh] rounded-full opacity-75 transition-all duration-1000 animate-ambient-2 transform-gpu"
+            className="absolute -bottom-[10%] -right-[6%] w-[58vw] h-[58vh] rounded-full opacity-90 transition-all duration-1000 animate-ambient-2 transform-gpu"
             style={{ 
               background: isDynamicTheme 
-                ? 'radial-gradient(circle closest-side at 60% 60%, var(--theme-glow-2, rgba(161, 161, 170, 0.07)) 0%, var(--theme-glow-2, rgba(161, 161, 170, 0.04)) 45%, var(--theme-glow-2, rgba(161, 161, 170, 0.01)) 75%, transparent 100%)' 
-                : `radial-gradient(circle closest-side at 60% 60%, ${staticAccent} 0%, transparent 100%)`,
+                ? 'radial-gradient(closest-side, var(--theme-glow-2, rgba(14, 165, 233, 0.62)) 0%, var(--theme-glow-2, rgba(14, 165, 233, 0.35)) 32%, transparent 100%)' 
+                : `radial-gradient(closest-side, ${staticAccent} 0%, transparent 100%)`,
             }}
           />
 
-          {/* Orb 3: Center-Floating Harmonic Accent Glow */}
+          {/* Orb 3: Center-Floating Harmonic Accent Orb */}
           <div 
-            className="absolute top-[20%] left-[20%] w-[70vw] h-[70vh] rounded-full opacity-70 transition-all duration-1000 animate-ambient-3 transform-gpu"
+            className="absolute top-[20%] left-[22%] w-[50vw] h-[50vh] rounded-full opacity-85 transition-all duration-1000 animate-ambient-3 transform-gpu"
             style={{ 
               background: isDynamicTheme 
-                ? 'radial-gradient(circle closest-side at 50% 50%, var(--theme-glow-3, rgba(228, 228, 231, 0.06)) 0%, var(--theme-glow-3, rgba(228, 228, 231, 0.03)) 45%, var(--theme-glow-3, rgba(228, 228, 231, 0.01)) 75%, transparent 100%)' 
+                ? 'radial-gradient(closest-side, var(--theme-glow-3, rgba(99, 102, 241, 0.55)) 0%, var(--theme-glow-3, rgba(99, 102, 241, 0.28)) 32%, transparent 100%)' 
                 : 'transparent',
             }}
           />
 
-          {/* Subtle contrast gradient for readable text and depth without suffocating the glow */}
-          <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/55 pointer-events-none" />
+          {/* Light bottom contrast gradient without muting the orbs */}
+          <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-black/30 pointer-events-none" />
 
           <CanvasParticles />
         </div>

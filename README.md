@@ -1,8 +1,14 @@
+<p align="center">
+  <img src="./.github/assets/echostream-hero.svg" alt="EchoStream Animated Hero Banner" width="100%" />
+</p>
+
 # 🎵 EchoStream
 
-**EchoStream** is a premium, high-performance music streaming web application built using Next.js (App Router), React, Tailwind CSS, and Framer Motion. Featuring a tactile, glassmorphic visual interface, EchoStream merges local file streaming, dynamic YouTube Music searching, real-time lyrics syncing, and beautiful physics-based micro-animations into a seamless, modern music experience.
+**EchoStream** is a premium, high-performance music streaming web application built using Next.js (App Router), React, Tailwind CSS, and Framer Motion. Featuring a tactile, glassmorphic Obsidian Monochrome interface, EchoStream merges local file streaming, dynamic YouTube Music searching, real-time Constellation & Code Mode lyrics, and physics-based micro-animations into a seamless, modern music experience.
 
----
+<p align="center">
+  <img src="./.github/assets/glow-divider.svg" alt="" width="100%" />
+</p>
 
 ## ✨ Features
 
@@ -17,7 +23,8 @@
 - **Artist Catalog "See All"**: Toggles between a neat 5-track preview and the complete artist catalog inside the Popular Tracks section on artist pages.
 - **Studio-Grade Audio Crossfading**: Smooth crossfade volume ramping between consecutive audio tracks during automatic playback transitions, avoiding dead air gaps. Crossfade duration can be customized in settings.
 - **Smart Queue & History**: Full support for active user-managed queue, context-based queue fallbacks (e.g. playing through related tracks or search results), and history tracking.
-- **Lyrics Syncing**: Live `.lrc` file parser with auto-fetching integration from `lrclib.net` supporting line-by-line and word-level modes.
+- **Real Cover Art Pipeline (`/api/cover-art`)**: Extracts embedded ID3 artwork via fast `Blob` object URLs, falls back to free iTunes Search + MusicBrainz / Cover Art Archive metadata lookups for local uploads without art, and displays a clean neutral SVG placeholder (`/neutral-cover.svg`) when none exists.
+- **Lyrics Syncing & 3 Visual Modes**: Live `.lrc` file parser with auto-fetching from `lrclib.net` supporting line-by-line and word-level modes across **Classic** (Apple Music karaoke flow), **Constellation** (star-map with shooting-star phrase transitions & Zen Immersion), and **Code Mode** (live-coded kinetic typography with `utils/lyricToCode.ts`, 3D camera tracking, depth-of-field blur, and multiplayer artist cursor).
 - **Discrepancy Grouping**: Case-insensitive grouping of albums to correctly merge compilation folders or tracks with varying featured-artist tags.
 - **Playlist Looping**: Automatically wraps around and plays the first song in the playlist when the last song finishes playing, ensuring continuous music delivery.
 - **Virtual DSP & Equalizer Module**: Added a 5-band Graphic Equalizer (60Hz, 230Hz, 910Hz, 4kHz, 14kHz), customizable room Reverb modes (Studio, Hall, Club), and predefined presets (Cyberpunk, Bass Boost, Rock, Electronic, Vocal, Flat).
@@ -28,11 +35,17 @@
 
 ### 🎨 Design, Micro-Animations & Ambient Engine
 
+- **Obsidian Monochrome Base UI & Dynamic Album Theming**: Deep `#050507` OLED monochrome surfaces, cards, and controls that keep the `EchoStream` brand wordmark as a centerpiece while `ThemeProvider` (`FastAverageColor` + `/api/proxy-image`) dynamically grades and tints the 3 floating ambient orbs to match the active track.
+- **Expanded Player Vinyl Sleeve & Shared-Element Morph**: Interactive 3D-tilting album sleeve with a peeking spinning vinyl disc, ambient radial halo, and Framer Motion `layoutId` shared-element morphing between the mini-player thumbnail and expanded player.
+- **Tactile Controls**:
+  - _ColorOS-Style `GlowProgressBar`_: Pointer- and keyboard-accessible scrubber with a two-tone album-art gradient (`--theme-accent-rgb` / `--theme-accent-2-rgb`), flowing internal SVG wave, smooth ignition ramp, and breathing `closest-side` comet-tail wake.
+  - _Bencho `WakeSlider` Volume_: Thumb-free bar row where fast drags send a decaying energy wake across bars.
+  - _Animated `PlayPauseButton`_: Smooth Play/Pause icon morph with an expanding accent glow burst ring.
+  - _Truncated Search Title Tooltip (`TruncatedTitle`)_: Portal-mounted glass tooltip showing the full song name on hover when truncated.
+- **Secret Artist Easter Eggs (`ArtistEasterEggLayer` & `ArtistIntroOverlay`)**: Spontaneous full-screen kinetic intro overlays and live background visual modes unlocked by playing tracks from **Tame Impala** (*"It's just one guy."* / Currents wave interference), **Daft Punk** (*Discovery* cyber grid), **The Weeknd** (*After Hours* neon rain), and **Pink Floyd** (*Dark Side* prism spectrum).
 - **Apple Music Dynamic Liquid Ambient Canvas**:
-  - _Harmonic Triad Color Extraction_: Analyzes album artwork using `FastAverageColor` to extract dominant tones, then algorithmically derives complementary analogous (+45°) and triadic (+160°) color harmonies.
-  - _Three Floating Ambient Mesh Orbs_: Drifting, hardware-accelerated fluid orbs (`w-[85vw] h-[85vh]`, `w-[80vw] h-[80vh]`, `w-[70vw] h-[70vh]`) with analytical radial gradients that bloom naturally without GPU convolution blurs.
-  - _Artwork Base Bloom_: Saturated, blurred 40% ambient artwork layer that dynamically illuminates the background when tracks play.
-  - _Refraction Glassmorphism_: Frosted glass cards, sidebar, and controls refract the ambient colored light, matching the signature Apple Music aesthetic.
+  - _Harmonic Triad Color Extraction_: Analyzes album artwork using `FastAverageColor` (proxied via `/api/proxy-image` for CORS-free extraction) and grades saturation/luminance to extract dominant tones and complementary harmonies.
+  - _Three Floating Ambient Mesh Orbs_: Drifting, hardware-accelerated fluid orbs (`animate-ambient-1/2/3`) with `closest-side` radial gradients.
 - **Editorial Spotlight Hero Carousel**:
   - Luxury editorial hero banner on the Discover page highlighting curated tracks with custom quotes, genre tags, and badges.
   - Integrated one-click playback, queue flight micro-animation, and smooth pagination controls.
@@ -79,6 +92,9 @@
 
 ### 📱 Mobile Experience & Performance Optimizations
 
+- **Split `PlaybackTimeContext` (`usePlaybackTime`)**: Isolates 200ms playback time/progress updates from `PlayerContext` so the 2,800+ line home view, cards, and theme providers never re-render during playback.
+- **PWA & Native Android App (Capacitor)**: Installable Progressive Web App (`app/manifest.ts`, `public/sw.js` network-first service worker) and scaffolded Capacitor Android project (`capacitor.config.ts`, `android/`) with Wake Lock & mobile background playback fixes.
+- **Mobile-Targeted GPU Optimizations**: Capped `CanvasParticles` DPI (`1.25×`) and particle count on `< 768px`, skipped SVG `feGaussianBlur` filters on mobile Constellation mode, and removed redundant `backdrop-filter` passes on scrolling `.glass-card` grids.
 - **Zero-Stall Canvas Particles Loop**:
   - Removed per-frame synchronous `getComputedStyle(document.documentElement)` calls from the 60/120fps `requestAnimationFrame` loop, eliminating main thread stalls.
   - Switched constellation mesh distance calculations to squared thresholds (`dx * dx + dy * dy < maxDistSq`) and batched connection strokes into a single canvas draw call.
@@ -140,7 +156,7 @@ EchoStream is fully optimized for **zero-config** deployments on [Vercel](https:
 
 ### Setup details:
 
-- **Serverless API Routes**: `/api/search`, `/api/top-listened`, `/api/album`, `/api/artist`, and `/api/proxy-image` are automatically mapped to Vercel serverless function runners.
+- **Serverless API Routes**: `/api/search`, `/api/top-listened`, `/api/album`, `/api/artist`, `/api/cover-art`, and `/api/proxy-image` are automatically mapped to Vercel serverless function runners.
 - **Client & Server Isolation**: Safe conditional checks (`typeof window !== 'undefined'`) prevent compilation errors on Vercel's SSR builders.
 - **Production Build Scripts**: Next.js builds clean and compiles TypeScript targets without blocking warnings.
 
@@ -166,7 +182,21 @@ EchoStream is fully optimized for **zero-config** deployments on [Vercel](https:
    vercel --prod
    ```
 
----
+<p align="center">
+  <img src="./.github/assets/glow-divider.svg" alt="" width="100%" />
+</p>
+
+## ⚠️ Known Limitations & Caveats
+
+| Area | Current Behavior / Note |
+| :--- | :--- |
+| **YouTube Synced Lyrics Offset** | Some YouTube uploads have a slightly longer or shorter intro than studio releases, so `lrclib.net` timestamps can sit ~0.5–1.5s ahead or behind on certain tracks. |
+| **Local APK Server URL** | `capacitor.config.ts` currently points to the local LAN dev URL (`http://192.168.29.20:3000`); update `server.url` to a live Vercel `https://` URL and re-run `npx cap sync android` before using the APK on mobile data. |
+| **Next.js Production Build Cache** | If `npm run build` encounters a stale `.next` artifact error, deleting `.next` and running `npm run build` cleanly resolves it. |
+
+<p align="center">
+  <img src="./.github/assets/glow-divider.svg" alt="" width="100%" />
+</p>
 
 ## 💻 Tech Stack
 
@@ -174,5 +204,6 @@ EchoStream is fully optimized for **zero-config** deployments on [Vercel](https:
 - **Styling**: [Tailwind CSS](https://tailwindcss.com/)
 - **Animations**: [Framer Motion](https://www.framer.com/motion/)
 - **Media Parsing**: [jsmediatags](https://github.com/aadsm/jsmediatags)
-- **State Management**: React Context (`PlayerContext`)
-- **Music APIs**: `ytmusic-api` integration for serverless routes
+- **State Management**: React Context (`PlayerContext` + isolated `PlaybackTimeContext`)
+- **Mobile Wrapper**: [Capacitor](https://capacitorjs.com/) (`@capacitor/android`) & Web App Manifest PWA
+- **Music & Cover APIs**: `ytmusic-api`, `lrclib.net`, iTunes Search API, and MusicBrainz / Cover Art Archive
